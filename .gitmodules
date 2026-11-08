@@ -1,0 +1,6 @@
+[submodule "simulators/vortex"]
+	path = simulators/vortex
+	url = https://github.com/vortexgpgpu/vortex.git
+[submodule "simulators/gpgpu-sim"]
+	path = simulators/gpgpu-sim
+	url = https://github.com/accel-sim/gpgpu-sim_distribution.git

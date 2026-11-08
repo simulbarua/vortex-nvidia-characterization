@@ -1,0 +1,4 @@
+# Large downloads fetched by env/fetch_toolchain.sh (checksums are committed)
+env/downloads/
+# Simulation run directories (summaries worth keeping go to results/)
+runs/

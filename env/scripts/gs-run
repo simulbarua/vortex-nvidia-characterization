@@ -1,0 +1,37 @@
+#!/bin/bash
+# Build and run an OpenCL app on GPGPU-Sim (execution-driven, no traces).
+#
+#   gs-run <app-dir> <gpu-config> ["<program options>"] [host sources...]
+#
+# <app-dir> is the same directory vx-run takes: kernel.cl, headers, host sources
+# (default: main.cc, relative to <app-dir>). <gpu-config> is a directory name under
+# $GPGPUSIM_ROOT/configs/tested-cfgs (e.g. SM86_RTX3070, SM80_A100, SM90_H100), or an
+# absolute path to a directory holding gpgpusim.config and its .icnt file.
+#
+# The host program is linked against GPGPU-Sim's libOpenCL. clBuildProgram compiles
+# kernel.cl to PTX with ocl2ptx (clang + libclc) using the host's build options.
+# Output: $RUNS/gpgpusim/<config>/<app>/ with sim.log, time.log, rc, kernel_*.ptx.
+set -euo pipefail
+[ $# -ge 2 ] || { sed -n 2,15p "$0"; exit 2; }
+APP=$(realpath "$1"); CFG=$2; OPTS=${3:-}; shift $(( $# >= 3 ? 3 : 2 ))
+SRCS=("$@"); [ ${#SRCS[@]} -gt 0 ] || SRCS=(main.cc)
+NAME=$(basename "$APP")
+case $CFG in /*) CFGDIR=$CFG ;; *) CFGDIR=$GPGPUSIM_ROOT/configs/tested-cfgs/$CFG ;; esac
+[ -f "$CFGDIR/gpgpusim.config" ] || { echo "gs-run: no gpgpusim.config in $CFGDIR" >&2; exit 2; }
+RUN=${RUN_DIR:-${RUNS:-/work/runs}/gpgpusim/$(basename "$CFGDIR")/$NAME}
+L=$GPGPUSIM_ROOT/lib/$GPGPUSIM_CONFIG
+
+rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
+cp "$APP"/*.cl . ; cp "$APP"/*.h . 2>/dev/null || true
+cp "$CFGDIR"/* .
+srcs=(); for s in "${SRCS[@]}"; do srcs+=("$APP/$s"); done
+g++ -std=c++17 -O2 -DNDEBUG -w -DCL_TARGET_OPENCL_VERSION=120 -I"$APP" "${srcs[@]}" \
+  -L"$L" -lOpenCL -L/opt/vnc/lib -lcl_gpgpusim_stubs -Wl,-rpath,"$L" -o "$NAME" > build.log 2>&1 \
+  || { cat build.log; echo "gs-run: build failed" >&2; exit 1; }
+
+set +e
+LD_LIBRARY_PATH="$L" /usr/bin/time -v -o time.log "./$NAME" $OPTS > sim.log 2>&1
+rc=$?
+echo "$rc" > rc
+echo "gs-run: $NAME on $(basename "$CFGDIR") rc=$rc ($RUN)"
+exit $rc

@@ -1,0 +1,44 @@
+#!/bin/bash
+# Build and run an OpenCL app on Vortex SimX (POCL runtime).
+#
+#   vx-run <app-dir> ["<program options>"] [host sources...]
+#
+# <app-dir> holds kernel.cl, any headers, and the host sources (default: main.cc).
+# Host sources are given relative to <app-dir>. The app is built through Vortex's own
+# OpenCL test harness (tests/opencl/common.mk). Pass Vortex hardware settings with
+# CONFIGS, e.g. CONFIGS="-DNUM_CORES=1 -DNUM_WARPS=16 -DNUM_THREADS=32".
+#
+# Output: $RUNS/vortex/<app>/ with sim.log (program + PERF output), time.log, rc.
+# Run directory override: RUN_DIR=...
+# Note: the Vortex runtime library is rebuilt for each CONFIGS in $VORTEX_BUILD,
+# so do not run two vx-run commands with different CONFIGS at the same time.
+set -euo pipefail
+[ $# -ge 1 ] || { sed -n 2,16p "$0"; exit 2; }
+APP=$(realpath "$1"); OPTS=${2:-}; shift $(( $# >= 2 ? 2 : 1 ))
+SRCS=("$@"); [ ${#SRCS[@]} -gt 0 ] || SRCS=(main.cc)
+NAME=$(basename "$APP")
+RUN=${RUN_DIR:-${RUNS:-/work/runs}/vortex/$NAME}
+
+rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
+cp "$APP"/*.cl . ; cp "$APP"/*.h . 2>/dev/null || true
+srcs=""; for s in "${SRCS[@]}"; do srcs+=" $APP/$s"; done
+# common.mk resets ROOT_DIR relative to the cwd, so ROOT_DIR is also passed on the make command line.
+cat > Makefile <<EOF
+ROOT_DIR := $VORTEX_BUILD
+include \$(ROOT_DIR)/config.mk
+PROJECT := $NAME
+SRC_DIR := $APP
+SRCS :=$srcs
+KERNEL_SRCS := $(ls *.cl *.h 2>/dev/null | tr '\n' ' ')
+OPTS ?=
+include \$(ROOT_DIR)/tests/opencl/common.mk
+EOF
+
+make -s ROOT_DIR="$VORTEX_BUILD" CONFIGS="${CONFIGS:-}" > build.log 2>&1 || { cat build.log; echo "vx-run: build failed" >&2; exit 1; }
+set +e
+/usr/bin/time -v -o time.log make -s run-simx ROOT_DIR="$VORTEX_BUILD" CONFIGS="${CONFIGS:-}" \
+  OCL_ICD_VENDORS="$TOOLDIR/pocl/etc/OpenCL/vendors" OPTS="$OPTS" > sim.log 2>&1
+rc=$?
+echo "$rc" > rc
+echo "vx-run: $NAME rc=$rc ($RUN)"
+exit $rc

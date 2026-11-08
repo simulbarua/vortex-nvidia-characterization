@@ -1,0 +1,49 @@
+#!/bin/bash
+# Environment smoke test: runs Vortex's own OpenCL tests, unmodified and with their
+# default inputs, on Vortex SimX and on GPGPU-Sim. It checks that the toolchains work;
+# it is not a comparison (the two configurations are not matched).
+#
+#   smoke-test [gpu-config]      (default SM86_RTX3070)
+#
+# NW and LUD are expected to fail on GPGPU-Sim: they pass __local buffers as kernel
+# arguments, which GPGPU-Sim's OpenCL path does not handle (see README).
+set -uo pipefail
+CFG=${1:-SM86_RTX3070}
+T=$VORTEX_HOME/tests/opencl
+export RUNS=${RUNS:-/work/runs}/smoke
+mkdir -p "$RUNS"
+
+# name | options | host sources | expected on GPGPU-Sim
+TESTS=(
+  "vecadd|-n4096|main.cc|pass"
+  "bfs|$T/bfs/graph4k.txt|main.cc|pass"
+  "hotspot|-r 32 -c 32 -y 1 -i 4 -b 4|main.cc|pass"
+  "pathfinder|-r 16 -c 64 -y 2 -b 16|main.cc|pass"
+  "guassian|-q -s 32|main.cc clutils.cpp utils.cpp|pass"
+  "nw|-n 32 -p 10|main.cc|fail"
+  "lud|-s 16|main.cc|fail"
+)
+
+passed() { grep -q -i -E '^passed!?$|PASSED' "$1" 2>/dev/null; }
+row() { printf '%-11s %-9s %-34s %-9s %-40s\n' "$@"; }
+SUMMARY=$RUNS/summary.txt
+{ cat /opt/vnc/VERSIONS; echo; row app vortex "vortex perf" gpgpusim "gpgpusim launches/insn/cycles (expected)"; } | tee "$SUMMARY"
+bad=0
+for t in "${TESTS[@]}"; do
+  IFS='|' read -r name opts srcs expect <<<"$t"
+  vx-run "$T/$name" "$opts" $srcs >/dev/null 2>&1
+  vd=$RUNS/vortex/$name
+  if passed "$vd/sim.log"; then vs=PASS; else vs=FAIL; bad=1; fi
+  vperf=$(grep -o 'instrs=[0-9]*, cycles=[0-9]*' "$vd/sim.log" | tail -1)
+
+  gs-run "$T/$name" "$CFG" "$opts" $srcs >/dev/null 2>&1
+  gd=$RUNS/gpgpusim/$CFG/$name
+  if passed "$gd/sim.log"; then gst=PASS; else gst=FAIL; fi
+  [ "$gst" = PASS ] && [ "$expect" = fail ] && gst="PASS(!)"
+  [ "$gst" = FAIL ] && [ "$expect" = pass ] && bad=1
+  ginfo="$(grep -c '^kernel_name' "$gd/sim.log" 2>/dev/null)/$(grep -oP 'gpu_tot_sim_insn = \K\d+' "$gd/sim.log" 2>/dev/null | tail -1)/$(grep -oP 'gpu_tot_sim_cycle = \K\d+' "$gd/sim.log" 2>/dev/null | tail -1) ($expect)"
+  row "$name" "$vs" "$vperf" "$gst" "$ginfo" | tee -a "$SUMMARY"
+done
+echo
+[ $bad -eq 0 ] && echo "smoke-test: OK (results in $RUNS)" || echo "smoke-test: UNEXPECTED RESULT (see $RUNS)"
+exit $bad

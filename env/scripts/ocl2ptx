@@ -1,0 +1,32 @@
+#!/bin/bash
+# OpenCL C -> PTX with clang + libclc, no NVIDIA driver.
+#
+# Also installed as GPGPU-Sim's libopencl/bin/nvopencl_wrapper, which GPGPU-Sim calls
+# from clBuildProgram as:  nvopencl_wrapper <in.cl> <out.ptx> [build options...]
+# so the kernel is compiled at run time with the host's own build options (-D ...).
+#
+# Target SM: $OPENCL_PTX_SM if set, else -gpgpu_occupancy_sm_number from ./gpgpusim.config,
+# else 86. A copy of each generated PTX is kept in the current directory as kernel_<name>.ptx.
+set -euo pipefail
+export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu   # GPGPU-Sim sets it to NVOPENCL_LIBDIR
+
+if [ $# -lt 2 ]; then
+  echo "usage: ocl2ptx <in.cl> <out.ptx> [clang/OpenCL build options...]" >&2; exit 2
+fi
+SRC=$1; OUT=$2; shift 2
+
+SM=${OPENCL_PTX_SM:-}
+if [ -z "$SM" ] && [ -f gpgpusim.config ]; then
+  SM=$(awk '/^-gpgpu_occupancy_sm_number/{print $2}' gpgpusim.config)
+fi
+SM=sm_${SM:-86}
+
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+clang-14 -x cl -cl-std=CL1.2 -target nvptx64-nvidia-nvcl -march="$SM" -O2 \
+  -Xclang -finclude-default-header -include clc/clc.h \
+  -I. -I"$(dirname "$SRC")" "$@" -emit-llvm -c "$SRC" -o "$T/k.bc"
+llvm-link-14 "$T/k.bc" /usr/lib/clc/nvptx64--nvidiacl.bc -only-needed -o "$T/linked.bc" 2>/dev/null
+opt-14 -O2 "$T/linked.bc" -o "$T/opt.bc"
+llc-14 -mtriple=nvptx64-nvidia-nvcl -mcpu="$SM" "$T/opt.bc" -o "$OUT"
+cp "$OUT" "kernel_$(basename "$OUT").ptx" 2>/dev/null || true
+echo "ocl2ptx: $SRC -> $OUT ($SM; options: $*)"

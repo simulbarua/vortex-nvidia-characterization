@@ -1,0 +1,8 @@
+#!/bin/bash
+# Print the pinned versions baked into this image and the available GPU configs.
+cat /opt/vnc/VERSIONS
+echo
+echo "GPGPU-Sim GPU configs (gs-run <app> <config>):"
+ls "$GPGPUSIM_ROOT/configs/tested-cfgs" | sed 's/^/  /'
+echo
+echo "Vortex build: $VORTEX_BUILD (tooldir $TOOLDIR)"

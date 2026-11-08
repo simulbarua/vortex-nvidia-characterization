@@ -1,0 +1,63 @@
+GPGPU-Sim OpenCL runtime fixes (vortex-nvidia-characterization).
+Applies to accel-sim/gpgpu-sim_distribution dev @ 91880c53 with `patch -p1`.
+Touches the OpenCL API layer and ptxinfo SM selection only; the timing model is unchanged.
+
+1. libOpenCL.so did not link: since the GPGPU-Sim 4.x context refactor, GPGPU_Context()
+   and ptxinfo_data::ptxinfo_addinfo() are defined only in libcuda. Define them for OpenCL.
+2. The OpenCL path asked ptxas for sm_20 (unsupported by CUDA 11.8). It now passes 0 and
+   ptx_loader uses -gpgpu_occupancy_sm_number from gpgpusim.config. CUDA callers unchanged.
+3. clRetainDevice/clReleaseDevice (OpenCL 1.2) added as no-ops (single root device).
+
+diff --git a/libopencl/opencl_runtime_api.cc b/libopencl/opencl_runtime_api.cc
+index 30a50fca..50a0cd66 100644
+--- a/libopencl/opencl_runtime_api.cc
++++ b/libopencl/opencl_runtime_api.cc
+@@ -430,7 +430,16 @@ void register_ptx_function( const char *name, function_info *impl )
+    sg_info->m_kernels[name] = impl;
+ }
+ 
+- void ptxinfo_addinfo()
++// [opencl-pilot] GPGPU-Sim 4.x moved these into libcuda; the OpenCL runtime
++// must provide its own definitions to link.
++gpgpu_context *GPGPU_Context()
++{
++   static gpgpu_context *gpgpu_ctx = NULL;
++   if( gpgpu_ctx == NULL ) gpgpu_ctx = new gpgpu_context();
++   return gpgpu_ctx;
++}
++
++void ptxinfo_data::ptxinfo_addinfo()
+ {
+    ptxinfo_opencl_addinfo( sg_info->m_kernels );
+ }
+@@ -592,7 +601,7 @@ void _cl_program::Build(const char *options)
+       }
+       info.m_asm = tmp;
+       info.m_symtab = ctx->gpgpu_ptx_sim_load_ptx_from_string( tmp, source_num );
+-      ctx->gpgpu_ptxinfo_load_from_string( tmp, source_num );
++      ctx->gpgpu_ptxinfo_load_from_string( tmp, source_num, 0 ); // [opencl-pilot] 0 = use -gpgpu_occupancy_sm_number
+       free(tmp);
+    }
+    printf("GPGPU-Sim OpenCL API: finished compiling OpenCL kernels.\n"); 
+@@ -1538,3 +1547,7 @@ clSetCommandQueueProperty( cl_command_queue command_queue,
+    return CL_SUCCESS;
+ }
+ 
++
++// [opencl-pilot] OpenCL 1.2 device refcounting: root devices only, no-ops.
++extern CL_API_ENTRY cl_int CL_API_CALL clRetainDevice(cl_device_id device) CL_API_SUFFIX__VERSION_1_2 { return CL_SUCCESS; }
++extern CL_API_ENTRY cl_int CL_API_CALL clReleaseDevice(cl_device_id device) CL_API_SUFFIX__VERSION_1_2 { return CL_SUCCESS; }
+diff --git a/src/cuda-sim/ptx_loader.cc b/src/cuda-sim/ptx_loader.cc
+index df354983..7e8778bf 100644
+--- a/src/cuda-sim/ptx_loader.cc
++++ b/src/cuda-sim/ptx_loader.cc
+@@ -514,7 +514,8 @@ void gpgpu_context::gpgpu_ptxinfo_load_from_string(const char *p_for_info,
+     extra_flags[0] = 0;
+ 
+ #if CUDART_VERSION >= 3000
+-    if (sm_version == 0) sm_version = 20;
++    if (sm_version == 0)  // [opencl-pilot] OpenCL passes 0: use the config occupancy SM
++      sm_version = g_occupancy_sm_number ? g_occupancy_sm_number : 20;
+     if (!device_runtime->g_cdp_enabled)
+       snprintf(extra_flags, 1024, "--gpu-name=sm_%u", sm_version);
+     else
