@@ -1,0 +1,29 @@
+#!/bin/bash
+# One point of the resident-warp sweep, run inside the container.
+#   rwarp-one <outdir> <vortex|gpgpusim> <label> "<rwarp options>"
+# Runs the app with -s S and -s 2S (S=${STEPS:-64}); chase cycles = C(2S) - C(S).
+# Writes <outdir>/rows/<sim>-<label>.csv (one row) and the raw runs to <outdir>/raw/.
+set -uo pipefail
+OUT=$1; SIM=$2; LABEL=$3; OPTS=$4
+APP=/work/bench/ubench/rwarp; CFG=${GS_CFG:-/work/gpus/a100/gpgpusim}; S=${STEPS:-64}
+mkdir -p "$OUT/raw" "$OUT/rows"
+cyc() { if [ "$SIM" = vortex ]; then grep -o "cycles=[0-9]*" "$1/sim.log" | tail -1 | cut -d= -f2
+        else grep -E "^gpu_tot_sim_cycle = " "$1/sim.log" | tail -1 | awk '{print $3}'; fi; }
+one() { if [ "$SIM" = vortex ]; then RUN_DIR=$1 vx-run "$APP" "$2" > /dev/null 2>&1
+        else RUN_DIR=$1 gs-run "$APP" "$CFG" "$2" > /dev/null 2>&1; fi
+        if grep -q PASSED "$1/sim.log"; then cyc "$1"; else echo NA; fi; }
+d1=$OUT/raw/$SIM-$LABEL-s$S; d2=$OUT/raw/$SIM-$LABEL-s$((2*S))
+c1=$(one "$d1" "$OPTS -s $S"); c2=$(one "$d2" "$OPTS -s $((2*S))")
+info=$(grep -m1 "^rwarp " "$d2/sim.log" 2>/dev/null)
+get() { echo "$info" | grep -o "$1=[0-9]*" | cut -d= -f2; }
+if [ "$SIM" = vortex ]; then
+  occ=$(grep -o "occupancy=[0-9.]*" "$d2/sim.log" | tail -1 | cut -d= -f2); cta=""; lim=""
+else
+  occ=$(grep -E "^gpu_occupancy = " "$d2/sim.log" | tail -1 | awk '{gsub("%","",$3); printf "%.2f", $3*64/100}')
+  cta=$(grep -o "CTA/core = [0-9]*" "$d2/sim.log" | head -1 | awk '{print $3}')
+  lim=$(grep -m1 "CTA/core = " "$d2/sim.log" | sed 's/.*limited by: *//; s/ /+/g')
+fi
+if [ "$c1" = NA ] || [ "$c2" = NA ] || [ -z "$c1" ] || [ -z "$c2" ]; then st=FAILED; diff=NA; ps=NA
+else st=ok; diff=$((c2 - c1)); ps=$(awk -v d=$diff -v s=$S 'BEGIN{printf "%.1f", d/s}'); fi
+echo "$SIM,$LABEL,$(get local),$(get groups),$(get warps),$(get lmem_bytes),$(get barrier),$S,$c1,$c2,$diff,$ps,$occ,$cta,$lim,$st" > "$OUT/rows/$SIM-$LABEL.csv"
+cat "$OUT/rows/$SIM-$LABEL.csv"

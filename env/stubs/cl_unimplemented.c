@@ -29,3 +29,9 @@ cl_mem clCreateImage2D(cl_context c, cl_mem_flags f, const cl_image_format *fmt,
   if (err) *err = CL_INVALID_OPERATION;
   return NULL;
 }
+cl_mem clCreateImage(cl_context c, cl_mem_flags f, const cl_image_format *fmt,
+                     const cl_image_desc *desc, void *p, cl_int *err) {
+  fprintf(stderr, "[vnc] unimplemented OpenCL call on GPGPU-Sim: clCreateImage\n");
+  if (err) *err = CL_INVALID_OPERATION;
+  return NULL;
+}

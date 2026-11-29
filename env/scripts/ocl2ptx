@@ -6,7 +6,7 @@
 # so the kernel is compiled at run time with the host's own build options (-D ...).
 #
 # Target SM: $OPENCL_PTX_SM if set, else -gpgpu_occupancy_sm_number from ./gpgpusim.config,
-# else 86. A copy of each generated PTX is kept in the current directory as kernel_<name>.ptx.
+# else 86; at most 86 (clang 14). A copy of each generated PTX is kept in the current directory as kernel_<name>.ptx.
 set -euo pipefail
 export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu   # GPGPU-Sim sets it to NVOPENCL_LIBDIR
 
@@ -19,7 +19,11 @@ SM=${OPENCL_PTX_SM:-}
 if [ -z "$SM" ] && [ -f gpgpusim.config ]; then
   SM=$(awk '/^-gpgpu_occupancy_sm_number/{print $2}' gpgpusim.config)
 fi
-SM=sm_${SM:-86}
+SM=${SM:-86}
+# clang/LLVM 14 knows PTX targets up to sm_86. For newer GPUs (H100/H200: sm_90) generate sm_86 PTX;
+# GPGPU-Sim still runs ptxas for the config's own SM (newer GPUs accept older PTX targets).
+[ "$SM" -gt 86 ] 2>/dev/null && { echo "ocl2ptx: clang 14 has no sm_$SM, generating sm_86 PTX" >&2; SM=86; }
+SM=sm_$SM
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 clang-14 -x cl -cl-std=CL1.2 -target nvptx64-nvidia-nvcl -march="$SM" -O2 \

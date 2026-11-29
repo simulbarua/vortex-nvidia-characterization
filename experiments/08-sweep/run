@@ -1,0 +1,81 @@
+#!/bin/bash
+# Sensitivity sweep: change one setting at a time from the matched configuration and rerun L2-sized
+# Rodinia and BabelStream points on both simulators. Settings: gpus/<gpu>/sweep-knobs.txt (both
+# simulators where both have the knob, plus Vortex-only and GPGPU-Sim-only ones). DRAM-side settings (D)
+# also run a DRAM-sized streaming point (diagnostic triad_n, DRAM_ELEMS per array, Vortex with virtual
+# memory off). Latency settings are checked with the pointer chase (CHASE list below).
+#   experiments/08-sweep/run [--gpu <gpu>] [name]       results/<gpu>/08-sweep/<name>/ (default sweep-<UTC date>)
+#   FILTER=<regex> ...   only job lines matching the regex (e.g. '\|vx-(nw-n512|hotspot-r256)-')
+#   DRY=1 ...            write jobs.txt and the GPGPU-Sim configs, run nothing
+#   VX_LIB=<file> ...    Vortex with another POCL kernel library (e.g. bench/libs/kernel-riscv64-barrier-opt2.bc)
+#   PAR=<n> (8), TIME_LIMIT=<s> per run (21600)
+# Rerunning skips jobs whose row already says PASSED (so a rerun retries only failures).
+#   python3 experiments/08-sweep/table.py results/<gpu>/08-sweep/<name>      -> results.csv, tables.md
+#   python3 experiments/08-sweep/compare.py <sweep A> <sweep B>     -> Vortex A vs B (e.g. library)
+# Results: 26 Nov 2026, results/a100/08-sweep/sweep-20261126 and sweep-20261126-baropt (SUMMARY.md).
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-sweep-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT; VX_LIB=${VX_LIB:-}
+K=$GDIR/sweep-knobs.txt; [ -f "$K" ] || { echo "no $K" >&2; exit 2; }
+# Inputs of this sweep. Reusing a name resumes it (PASSED rows are skipped), so the inputs must not change.
+# (Not checked with DRY=1, which needs no Docker: give a dry run its own name.)
+FP=$( { [ -n "${DRY:-}" ] || docker image inspect -f '{{.Id}}' "$IMAGE" 2>/dev/null || echo "image $IMAGE not found"
+        cat "$GDIR/gpu.env" "$K" "$GDIR"/vortex/*.json "$GDIR"/gpgpusim/*; [ -z "$VX_LIB" ] || cat "$VX_LIB"; } | shasum -a 256 | cut -c1-16)
+if [ -z "${DRY:-}" ] && [ -f "$OUT/env/FINGERPRINT" ] && [ "$(cat "$OUT/env/FINGERPRINT")" != "$FP" ]; then
+  echo "08-sweep: $OUT was run with other inputs (image, gpus/$GPU files or VX_LIB); use a new name" >&2; exit 2
+fi
+mkdir -p "$OUT/env" "$OUT/configs" "$OUT/rows" "$OUT/raw" logs
+KNOBS=$(grep -v -E '^[[:space:]]*(#|$)' "$K")
+# point | app dir | program options | host sources | minutes Vortex | minutes GPGPU-Sim (A100, for ordering)
+NL2=$(( $(echo $STREAM_SIZES | awk '{print $3}') / 4 )); A=/work/bench
+POINTS="nw-n1024|$A/rodinia/nw|-n 1024 -p 10|main.cc|9|13
+bfs-g65536|$A/rodinia/bfs|$A/rodinia/bfs/graph65536.txt|main.cc|5|5
+hotspot-r256|$A/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc|3|2
+nw-n512|$A/rodinia/nw|-n 512 -p 10|main.cc|2|2
+gaussian-s64|$A/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp|1|1
+triad-l2-r1|$A/ubench/stream|-k triad -n $NL2 -l 256 -r 1|main.cc|1|1
+triad-l2-r2|$A/ubench/stream|-k triad -n $NL2 -l 256 -r 2|main.cc|2|2"
+# triadn-dram is 1 launch, triadn-dram-r2 2 launches; per launch = difference (the program also runs an init kernel)
+DRAMPT="triadn-dram|$A/ubench/stream-diag|-k triad_n -m 16 -n $DRAM_ELEMS -l 256 -r 1|main.cc|40|40
+triadn-dram-r2|$A/ubench/stream-diag|-k triad_n -m 16 -n $DRAM_ELEMS -l 256 -r 2|main.cc|60|60"
+CHASE="base l1lat-m5 l1lat-p16 l2lat-m100 l2lat-p100 dramlat-p45 dramlat-p90"
+
+# GPGPU-Sim config per setting: the matched config with the setting's lines replaced
+while IFS='|' read -r k sc d vx prof gs; do
+  [ -n "$gs" ] || continue
+  c=$OUT/configs/$k; mkdir -p "$c"; cp "$GDIR"/gpgpusim/* "$c/"
+  IFS=';' read -ra eds <<< "$gs"
+  for e in "${eds[@]}"; do
+    n=${e%%=*}; v=${e#*=}
+    grep -q -E "^-${n}( |\$)" "$c/gpgpusim.config" || { echo "no -$n in $GDIR/gpgpusim/gpgpusim.config" >&2; exit 1; }
+    sed -i.bak -E "s#^-${n}( .*)?\$#-${n} ${v}#" "$c/gpgpusim.config" && rm -f "$c/gpgpusim.config.bak"
+  done
+  echo "# sweep setting $k: $gs" >> "$c/gpgpusim.config"
+done <<< "$KNOBS"
+
+# jobs: minutes | id | sim | kind | Vortex overrides | Vortex profile | GPGPU-Sim config | app | options | sources
+J=$OUT/env/jobs.txt; : > "$J.tmp"
+gscfg() { [ -d "$OUT/configs/$1" ] && echo "$W/configs/$1" || echo "$GS_CFG"; }
+while IFS='|' read -r k sc d vx prof gs; do
+  pts=$POINTS; [ "$d" = D ] && pts+=$'\n'"$DRAMPT"
+  while IFS='|' read -r p app opts srcs mv mg; do
+    vprof=$prof; [[ "$p" == triadn-dram* ]] && [ -z "$vprof" ] && vprof=$VX_PROFILE_NOVM
+    [ "$sc" != gs ] && echo "$mv|vx-$p-$k|vortex|run|$vx|$vprof||$app|$opts|$srcs" >> "$J.tmp"
+    [ "$sc" != vx ] && echo "$mg|gs-$p-$k|gpgpusim|run|||$(gscfg "$k")|$app|$opts|$srcs" >> "$J.tmp"
+  done <<< "$pts"
+  if [[ " $CHASE " == *" $k "* ]]; then
+    echo "6|vx-chase-$k|vortex|chase|$vx|$prof||||" >> "$J.tmp"
+    echo "25|gs-chase-$k|gpgpusim|chase|||$(gscfg "$k")|||" >> "$J.tmp"
+  fi
+done <<< "$KNOBS"
+sort -t'|' -k1,1nr -s "$J.tmp" > "$J"; rm "$J.tmp"
+echo "$(wc -l < "$J" | tr -d ' ') jobs in $J"
+cp "$SELF" "$HERE/job" "$HERE/table.py" "$K" experiments/common/sweep-one experiments/common/sweep-chase "$OUT/env/"
+[ -n "$VX_LIB" ] && libnote "$VX_LIB" "$OUT"
+[ -n "${DRY:-}" ] && exit 0
+echo "$FP" > "$OUT/env/FINGERPRINT"
+versions "$OUT"
+{ echo "vortex library  ${VX_LIB:-as shipped in the image}${VX_LIB:+ sha256 $(shasum -a 256 "$VX_LIB" | cut -c1-16)}"
+  echo "sweep           ${PAR:-8} jobs at a time${FILTER:+, FILTER=$FILTER}"; } >> "$OUT/env/VERSIONS"
+export OUT W VX_LIB
+grep -E -- "${FILTER:-.}" "$J" | tr '\n' '\0' | xargs -0 -P "${PAR:-8}" -n 1 bash "$HERE/job" >> "logs/$GPU-$NAME.log" 2>&1
+echo "SWEEP-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)${FILTER:+ (FILTER=$FILTER)}" | tee -a "$OUT/env/VERSIONS" >> "logs/$GPU-$NAME.log"

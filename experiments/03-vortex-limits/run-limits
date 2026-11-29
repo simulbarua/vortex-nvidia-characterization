@@ -1,0 +1,32 @@
+#!/bin/bash
+# Vortex bandwidth-limit tests: one setting changed per job, L2-sized arrays (3rd STREAM_SIZES value),
+# core counters (VORTEX_PROFILING=1). Each job runs R=1 and R=4; per launch = (R4 - R1) / 3. GPGPU-Sim
+# reference jobs for the diagnostic triad_n (R=1, R=2).
+#   experiments/03-vortex-limits/run-limits [--gpu <gpu>] [name]   results/<gpu>/03-vortex-limits/<name>/ (default limits-<UTC date>)
+# Results: 22 Nov 2026, results/a100/03-vortex-limits/limits-20261122 (FINDINGS.md).
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-limits-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" logs; versions "$OUT"; cp "$SELF" "$OUT/env/"
+N=$(( $(echo $STREAM_SIZES | awk '{print $3}') / 4 ))
+# label | docker env | app | program options
+JOBS=$(cat <<J
+novm-triad|-e PROFILE=$VX_PROFILE_NOVM|stream|-k triad -n $N -l 256
+lsu32-triad|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|stream|-k triad -n $N -l 256
+dc16-triad|-e CONFIGS=-DVX_CFG_DCACHE_NUM_BANKS=16|stream|-k triad -n $N -l 256
+items4-triad_n||stream-diag|-k triad_n -m 4 -n $N -l 256
+items16-triad_n||stream-diag|-k triad_n -m 16 -n $N -l 256
+J
+)
+export W
+{
+  while IFS='|' read -r l e a o; do for r in 1 4; do echo "vx|$l|$e|$a|$o|$r"; done; done <<< "$JOBS"
+  for r in 1 2; do echo "gs|items16-triad_n||stream-diag|-k triad_n -m 16 -n $N -l 256|$r"; done
+} | tr '\n' '\0' | xargs -P "${PAR:-4}" -0 -n 1 bash -c '
+  IFS="|" read -r sim l e a o r <<< "$1"
+  if [ $sim = vx ]; then
+    drun --name lim-$GPU-vx-$l-r$r -e VORTEX_PROFILING=1 $e $IMAGE bash -c "RUN_DIR=$W/raw/vx-$l-r$r vx-run /work/bench/ubench/$a \"$o -r $r\"" > /dev/null 2>&1
+  else
+    drun --name lim-$GPU-gs-$l-r$r $IMAGE bash -c "RUN_DIR=$W/raw/gs-$l-r$r gs-run /work/bench/ubench/$a \$GS_CFG \"$o -r $r\"" > /dev/null 2>&1
+  fi
+  echo "$sim-$l-r$r passed=$(grep -c PASSED ${W#/work/}/raw/$sim-$l-r$r/sim.log 2>/dev/null)"' _ | tee "logs/$NAME.log"
+echo "LIMITS-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

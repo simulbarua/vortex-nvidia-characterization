@@ -1,0 +1,68 @@
+#!/bin/bash
+# Rodinia baseline on both simulators, run on the host. Results go to results/<name>/.
+#   ubench/rodinia-baseline [name]      (default rodinia-baseline-<UTC date>)
+# Apps in rodinia/ (Rodinia 3.1 OpenCL kernels; host changes listed in the SUMMARY).
+# Vortex runs once per counter class (VORTEX_PROFILING 1 core, 4 dcache, 5 l2, 7 mem/lmem), each its
+# own container; GPGPU-Sim runs once per point. Jobs are ordered longest first for xargs -P 4.
+# Env: IMAGE (default vnc-env:profile-test-cta64), CLASSES (default "1 4 5 7"), SIMS, PAR (4),
+# VX_LIB (optional: a POCL kernel library, path relative to this folder, mounted over the image's
+# kernel-riscv64.bc for the Vortex runs; copied to env/).
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+I=${IMAGE:-vnc-env:profile-test-cta64}
+SIMS=${SIMS:-vortex gpgpusim}
+CLASSES=${CLASSES:-1 4 5 7}
+PAR=${PAR:-4}
+VX_LIB=${VX_LIB:-}
+NAME=${1:-rodinia-baseline-$(date -u +%Y%m%d)}
+OUT=results/$NAME; W=/work/$OUT
+mkdir -p "$OUT/env" "$OUT/raw" "$OUT/rows" logs
+cp ubench/rodinia-one "$0" "$OUT/env/"
+cp vortex/profiles/a100_ocl.json configs/A100_VX1C/gpgpusim.config configs/make_a100_vx.sh "$OUT/env/"
+tar -C rodinia --exclude='*.txt' -czf "$OUT/env/rodinia-src.tar.gz" .
+cp rodinia/bfs/graphgen.py "$OUT/env/"
+[ -n "$VX_LIB" ] && cp "$VX_LIB" "$OUT/env/"
+sha256sum rodinia/bfs/graph4096.txt rodinia/bfs/graph65536.txt > "$OUT/env/graphs.sha256"
+{
+  echo "date_utc        $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "image           $I $(docker image inspect $I --format '{{.Id}}')"
+  echo "vortex          $(git -C vortex rev-parse HEAD) (upstream master) + profiles/a100_ocl.json"
+  echo "gpgpu-sim       $(git -C gpgpu-sim rev-parse HEAD) + env/patches/gpgpu-sim (incl. 0002 64 CTAs) + clCreateImage stub"
+  echo "gpgpusim config configs/A100_VX1C"
+  echo "vortex classes  $CLASSES"
+  echo "vortex library  ${VX_LIB:-as shipped in the image} ${VX_LIB:+$(sha256sum "$VX_LIB" | cut -c1-16)}"
+  echo "host            build-server $(nproc) vCPU"
+} > "$OUT/env/VERSIONS"
+
+# app label "options" (longest first, from results/rodinia-timing)
+POINTS=$(cat <<'EOF'
+nw n2048 -n 2048 -p 10
+hotspot r512-i4 -r 512 -c 512 -y 2 -i 4 -b 16
+bfs g65536 /work/rodinia/bfs/graph65536.txt
+nw n1024 -n 1024 -p 10
+gaussian s128 -q -s 128
+hotspot r256-i4 -r 256 -c 256 -y 2 -i 4 -b 16
+nw n512 -n 512 -p 10
+gaussian s64 -q -s 64
+bfs g4096 /work/rodinia/bfs/graph4096.txt
+EOF
+)
+jobs=$OUT/env/jobs.txt; : > "$jobs"
+while read -r app label opts; do
+  for sim in $SIMS; do
+    if [ "$sim" = vortex ]; then
+      for c in $CLASSES; do echo "vortex $app $label $c $opts" >> "$jobs"; done
+    else
+      echo "gpgpusim $app $label - $opts" >> "$jobs"
+    fi
+  done
+done <<< "$POINTS"
+
+LIBM=""; [ -n "$VX_LIB" ] && LIBM="-v $PWD/$VX_LIB:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro"
+export I W LIBM
+cat "$jobs" | xargs -P "$PAR" -L 1 bash -c 'sim=$0; app=$1; label=$2; c=$3; shift 3
+  n=rb-$sim-$app-$label; [ "$c" = - ] || n=$n-c$c
+  m=; [ "$sim" = vortex ] && m=$LIBM
+  docker run --rm --name $n -v $PWD:/work $m $I /work/ubench/rodinia-one $W $sim $app $label "$*" $c' >> logs/$NAME.log 2>&1
+echo "RODINIA-BASELINE-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
+echo "RODINIA-BASELINE-DONE" >> logs/$NAME.log

@@ -1,0 +1,8 @@
+date_utc        2026-11-27T03:13:32Z
+gpu             a100 (vortex a100_ocl, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:profile-test-cta64 sha256:bc6b6d4cfc3de7957d94eaa5fb874404c8514dd64cd910e37e4bbf5bff7c4e5c
+repo            1c60b43-dirty
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Darwin arm64, 8 CPUs for docker
+LATENCY-DONE 2026-11-27T03:31:00Z

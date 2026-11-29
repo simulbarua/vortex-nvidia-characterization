@@ -1,0 +1,46 @@
+#!/bin/bash
+# OpenCL pointer-chase latencies on one simulator (inside the container). Footprints come from
+# gpus/$GPU/gpu.env (CHASE_L1/L2/DRAM); the a100 values are those Vortex's ci/profile_check.py uses
+# for a 192 KB L1 / 40 MB L2:
+#   L1 hit  : 64 KB chain, 1 warm pass      L2 hit: 4 MB chain, 1 warm pass
+#   DRAM    : 128 KB cold chain (never written by the host)
+# latency = (cycles(512 loads) - cycles(256 loads)) / 256
+#
+#   chase-latency vortex                     (vx-run, build's default profile)
+#   chase-latency gpgpusim <config-dir|name> (gs-run)
+set -uo pipefail
+[ -n "${GPU:-}" ] && source /work/gpus/$GPU/gpu.env   # CHASE_L1/L2/DRAM footprints
+SIM=$1; CFG=${2:-}
+APP=/work/bench/ubench/${CHASE_APP:-chase}     # CHASE_APP=pchase: the device-pointer version
+OUT=${OUT:-/work/runs/$(basename "$APP")/$SIM${CFG:+-$(basename "$CFG")}}   # OUT=<dir>: where runs and summary go
+mkdir -p "$OUT"
+N=256
+
+cycles() {   # <run-dir> -> kernel cycles
+  if [ "$SIM" = vortex ]; then
+    grep -o "cycles=[0-9]*" "$1/sim.log" | tail -1 | cut -d= -f2
+  else
+    grep -E "^gpu_sim_cycle = " "$1/sim.log" | tail -1 | awk '{print $3}'
+  fi
+}
+
+run() {   # <name> <opts>
+  local dir=$OUT/$1
+  if [ "$SIM" = vortex ]; then RUN_DIR=$dir vx-run "$APP" "$2" > /dev/null 2>&1
+  else RUN_DIR=$dir gs-run "$APP" "$CFG" "$2" > /dev/null 2>&1; fi
+  grep -q "PASSED" "$dir/sim.log" || { echo "$1: FAILED ($dir)" >&2; echo NA; return; }
+  local c; c=$(cycles "$dir")
+  [[ "$c" =~ ^[0-9]+$ ]] && echo "$c" || { echo "$1: no cycle count in $dir/sim.log" >&2; echo NA; }
+}
+
+LEVELS=${LEVELS:-l1 l2 dram}   # e.g. LEVELS=l2 to run one level
+SUM=$OUT/summary${LEVELS// /_}.txt
+printf "%-6s %10s %10s %10s\n" level c256 c512 latency | tee "$SUM"
+L2WARM=${L2WARM:-1}            # L2WARM=0: skip the 4 MB warm pass (pchase's setup pass already brings the chain into L2)
+for spec in "l1 -b${CHASE_L1:-65536} -w1" "l2 -b${CHASE_L2:-4194304} -w$L2WARM" "dram -b${CHASE_DRAM:-131072} -w0 -c"; do
+  set -- $spec; lvl=$1; shift; opts="$*"
+  [[ " $LEVELS " == *" $lvl "* ]] || continue
+  c1=$(run "$lvl-$N" "$opts -i$N"); c2=$(run "$lvl-$((2*N))" "$opts -i$((2*N))")
+  lat=$(awk -v a="$c1" -v b="$c2" -v n=$N 'BEGIN{ if (a=="NA"||b=="NA"||b<=a) print "NA"; else printf "%.1f", (b-a)/n }')
+  printf "%-6s %10s %10s %10s\n" "$lvl" "$c1" "$c2" "$lat" | tee -a "$SUM"
+done

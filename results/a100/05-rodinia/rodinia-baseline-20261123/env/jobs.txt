@@ -1,0 +1,45 @@
+vortex nw n2048 1 -n 2048 -p 10
+vortex nw n2048 4 -n 2048 -p 10
+vortex nw n2048 5 -n 2048 -p 10
+vortex nw n2048 7 -n 2048 -p 10
+gpgpusim nw n2048 - -n 2048 -p 10
+vortex hotspot r512-i4 1 -r 512 -c 512 -y 2 -i 4 -b 16
+vortex hotspot r512-i4 4 -r 512 -c 512 -y 2 -i 4 -b 16
+vortex hotspot r512-i4 5 -r 512 -c 512 -y 2 -i 4 -b 16
+vortex hotspot r512-i4 7 -r 512 -c 512 -y 2 -i 4 -b 16
+gpgpusim hotspot r512-i4 - -r 512 -c 512 -y 2 -i 4 -b 16
+vortex bfs g65536 1 /work/rodinia/bfs/graph65536.txt
+vortex bfs g65536 4 /work/rodinia/bfs/graph65536.txt
+vortex bfs g65536 5 /work/rodinia/bfs/graph65536.txt
+vortex bfs g65536 7 /work/rodinia/bfs/graph65536.txt
+gpgpusim bfs g65536 - /work/rodinia/bfs/graph65536.txt
+vortex nw n1024 1 -n 1024 -p 10
+vortex nw n1024 4 -n 1024 -p 10
+vortex nw n1024 5 -n 1024 -p 10
+vortex nw n1024 7 -n 1024 -p 10
+gpgpusim nw n1024 - -n 1024 -p 10
+vortex gaussian s128 1 -q -s 128
+vortex gaussian s128 4 -q -s 128
+vortex gaussian s128 5 -q -s 128
+vortex gaussian s128 7 -q -s 128
+gpgpusim gaussian s128 - -q -s 128
+vortex hotspot r256-i4 1 -r 256 -c 256 -y 2 -i 4 -b 16
+vortex hotspot r256-i4 4 -r 256 -c 256 -y 2 -i 4 -b 16
+vortex hotspot r256-i4 5 -r 256 -c 256 -y 2 -i 4 -b 16
+vortex hotspot r256-i4 7 -r 256 -c 256 -y 2 -i 4 -b 16
+gpgpusim hotspot r256-i4 - -r 256 -c 256 -y 2 -i 4 -b 16
+vortex nw n512 1 -n 512 -p 10
+vortex nw n512 4 -n 512 -p 10
+vortex nw n512 5 -n 512 -p 10
+vortex nw n512 7 -n 512 -p 10
+gpgpusim nw n512 - -n 512 -p 10
+vortex gaussian s64 1 -q -s 64
+vortex gaussian s64 4 -q -s 64
+vortex gaussian s64 5 -q -s 64
+vortex gaussian s64 7 -q -s 64
+gpgpusim gaussian s64 - -q -s 64
+vortex bfs g4096 1 /work/rodinia/bfs/graph4096.txt
+vortex bfs g4096 4 /work/rodinia/bfs/graph4096.txt
+vortex bfs g4096 5 /work/rodinia/bfs/graph4096.txt
+vortex bfs g4096 7 /work/rodinia/bfs/graph4096.txt
+gpgpusim bfs g4096 - /work/rodinia/bfs/graph4096.txt

@@ -8,4 +8,4 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 IMAGE=${IMAGE:-vnc-env:latest}
 TTY=(); [ -t 0 ] && [ -t 1 ] && TTY=(-it)
-exec docker run --rm "${TTY[@]}" -v "$REPO":/work -w /work "$IMAGE" "${@:-bash}"
+exec docker run --rm --platform linux/amd64 "${TTY[@]}" -v "$REPO":/work -w /work "$IMAGE" "${@:-bash}"

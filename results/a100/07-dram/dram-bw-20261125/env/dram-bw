@@ -1,0 +1,33 @@
+#!/bin/bash
+# DRAM bandwidth of one core / one SM, both simulators, image vnc-env:profile-test-cta64.
+# Diagnostic triad_n (ubench/stream-diag, ITEMS elements per work-item, local 256, float) so that
+# Vortex's per-work-group cost does not dominate. Per launch = C(R=2) - C(R=1); bytes per launch =
+# 3 arrays x N x 4 B. Sizes: 1 MiB per array (L2 resident) and 32 MiB per array (96 MiB > 40 MB L2;
+# a stream larger than the cache misses in L2 on every launch).
+# Vortex counters: class 5 (L2) for the miss counts. GPGPU-Sim: its per-kernel L2/DRAM stats.
+#   ubench/dram-bw <outdir-name>
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+OUT=results/$1; mkdir -p $OUT/raw $OUT/env logs; I=vnc-env:profile-test-cta64
+cp "$0" ubench/stream-diag/kernel.cl ubench/stream-diag/main.cc $OUT/env/
+echo "date_utc $(date -u +%FT%TZ) image $I $(docker image inspect $I --format '{{.Id}}')" > $OUT/env/VERSIONS
+# sim | label | docker env | options (without -r)
+JOBS=$(cat <<J
+gs|m16-n8M||-k triad_n -m 16 -n 8388608 -l 256
+vx|base-m16-n8M||-k triad_n -m 16 -n 8388608 -l 256
+vx|lsu32-m16-n8M|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|-k triad_n -m 16 -n 8388608 -l 256
+vx|lsu32-m16-n256K|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|-k triad_n -m 16 -n 262144 -l 256
+J
+)
+export OUT I
+{ while IFS='|' read -r s l e o; do for r in 1 2; do echo "$s|$l|$e|$o|$r"; done; done <<< "$JOBS"; } |
+xargs -P ${PAR:-4} -I{} bash -c '
+  IFS="|" read -r s l e o r <<< "{}"
+  d=/work/$OUT/raw/$s-$l-r$r
+  if [ $s = vx ]; then
+    docker run --rm --name db-$s-$l-r$r -v $PWD:/work -e VORTEX_PROFILING=5 $e $I bash -c "RUN_DIR=$d vx-run /work/ubench/stream-diag \"$o -r $r\"" > /dev/null 2>&1
+  else
+    docker run --rm --name db-$s-$l-r$r -v $PWD:/work $I bash -c "RUN_DIR=$d gs-run /work/ubench/stream-diag /work/configs/A100_VX1C \"$o -r $r\"" > /dev/null 2>&1
+  fi
+  echo "$s-$l-r$r passed=$(grep -c PASSED $OUT/raw/$s-$l-r$r/sim.log 2>/dev/null) $(date -u +%T)"'
+echo "DRAM-BW-DONE $(date -u +%FT%TZ)"

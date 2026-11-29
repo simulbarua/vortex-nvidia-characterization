@@ -1,0 +1,13 @@
+#!/bin/bash
+# Diagnostic v2: as diag-baropt, but with diag/kernel-riscv64-barrier-opt2.bc, where barrier()'s
+# inline-asm calls (fence, csrr, vx_bar) are also marked convergent. v1 left them as plain
+# "nounwind" and Hotspot then hung after inlining (barrier code moved into divergent control flow).
+cd ~/projects/vnc-profile-test
+I=vnc-env:profile-test-cta64; B=/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc
+M="-v $PWD:/work -v $PWD/diag/kernel-riscv64-barrier-opt2.bc:$B:ro"
+K=/work/results/vx-knobs-20261124
+docker run --rm $M -e TIME_LIMIT=2400 $I /work/ubench/rodinia-one $K vortex hotspot r256-i4-baropt2 "-r 256 -c 256 -y 2 -i 4 -b 16" 1 &
+docker run --rm $M -e TIME_LIMIT=2400 $I /work/ubench/rodinia-one $K vortex nw n512-baropt2 "-n 512 -p 10" 1 &
+docker run --rm $M -e TAG=baropt2 $I /work/ubench/diag-baropt-wg &
+wait
+echo DIAG-BAROPT2-DONE

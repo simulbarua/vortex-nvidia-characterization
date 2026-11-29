@@ -1,0 +1,54 @@
+#!/bin/bash
+# Second DRAM-sized queue: the two runs that hit the 6 h limit in rodinia-dram (longer limit), and Vortex
+# with virtual memory off (profile a100_ocl_novm; GPGPU-Sim models no TLB) for the DRAM triad, BabelStream
+# triad at 32 MiB, NW 3072 and BFS 2M. One queue, longest first, xargs -P 4. Label suffix -novm.
+#   ubench/rodinia-dram <name>          results go to results/<name>/ (stream-diag runs: results/dram-bw-20261125/raw/)
+# Vortex: class 1 only (cycles, instructions); DRAM traffic comes from each run's ramulator.stats.log.
+# Vortex library: "inl" = diag/kernel-riscv64-barrier-opt2.bc mounted over the image's POCL library
+# (label suffix -inl), "shp" = as shipped (label suffix -shp). BFS has no barrier: one run (shipped).
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+I=${IMAGE:-vnc-env:profile-test-cta64}
+NAME=$1; OUT=results/$NAME; W=/work/$OUT; LIM=${TIME_LIMIT:-108000}
+LIB=diag/kernel-riscv64-barrier-opt2.bc
+mkdir -p "$OUT/env" "$OUT/raw" "$OUT/rows" logs
+cp "$0" vortex-profiles/a100_ocl_novm.json ubench/rodinia-one ubench/rodinia-table.py "$LIB" diag/barrier-lib-recipe.txt "$OUT/env/"
+cp vortex/profiles/a100_ocl.json configs/A100_VX1C/gpgpusim.config configs/make_a100_vx.sh "$OUT/env/"
+tar -C rodinia --exclude='*.txt' -czf "$OUT/env/rodinia-src.tar.gz" .
+cp rodinia/bfs/graphgen.py "$OUT/env/"
+sha256sum rodinia/bfs/graph2M.txt > "$OUT/env/graphs.sha256"
+{
+  echo "date_utc        $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "image           $I $(docker image inspect $I --format '{{.Id}}')"
+  echo "vortex          $(git -C vortex rev-parse HEAD) (upstream master) + profiles/a100_ocl.json"
+  echo "gpgpu-sim       $(git -C gpgpu-sim rev-parse HEAD) + env/patches/gpgpu-sim (incl. 0002 64 CTAs) + clCreateImage stub"
+  echo "gpgpusim config configs/A100_VX1C"
+  echo "vortex library  -inl: $LIB $(sha256sum $LIB | cut -c1-16); -shp: as shipped in the image"
+  echo "graph2M         python3 graphgen.py 2097152 seed 214 (sha256 in graphs.sha256)"
+  echo "time limit      $LIM s per run"
+  echo "host            build-server $(nproc) vCPU"
+} > "$OUT/env/VERSIONS"
+
+LIBM="-v $PWD/$LIB:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro"
+SD=/work/results/dram-bw-20261125/raw
+SDO="-k triad_n -m 16 -n 8388608 -l 256"
+NV="-v $PWD/vortex-profiles/a100_ocl_novm.json:/opt/vortex/profiles/a100_ocl_novm.json:ro -e PROFILE=a100_ocl_novm"
+# one job per line: <container name>|<extra docker args>|<command in the container>   (longest first)
+cat > "$OUT/env/jobs.txt" <<J
+rd-gs-bfs||/work/ubench/rodinia-one $W gpgpusim bfs g2M /work/rodinia/bfs/graph2M.txt
+rd-vx-hotspot-shp||/work/ubench/rodinia-one $W vortex hotspot r2048-i4-shp "-r 2048 -c 2048 -y 2 -i 4 -b 16" 1
+rd-vx-bfs-novm|$NV|/work/ubench/rodinia-one $W vortex bfs g2M-novm /work/rodinia/bfs/graph2M.txt 1
+rd-vx-nw-inl-novm|$NV $LIBM|/work/ubench/rodinia-one $W vortex nw n3072-inl-novm "-n 3072 -p 10" 1
+rd-sd-novm-r2|$NV -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-novm-m16-n8M-c7-r2 vx-run /work/ubench/stream-diag "$SDO -r 2"'
+rd-bs-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-n8M-c7-r2 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 2"'
+rd-sd-novm-r1|$NV -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-novm-m16-n8M-c7-r1 vx-run /work/ubench/stream-diag "$SDO -r 1"'
+rd-bs-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-n8M-c7-r1 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 1"'
+J
+export I LIM DRY=${DRY:-}
+cat "$OUT/env/jobs.txt" | xargs -P ${PAR:-4} -d '\n' -n 1 bash -c '
+  IFS="|" read -r n m c <<< "$1"
+  echo "start $n $(date -u +%T)"
+  eval ${DRY:+echo} docker run --rm --name $n -v $PWD:/work -e TIME_LIMIT=$LIM $m $I $c
+  echo "end $n rc=$? $(date -u +%T)"' _ >> logs/$NAME.log 2>&1
+echo "RODINIA-DRAM2-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
+echo "RODINIA-DRAM2-DONE" >> logs/$NAME.log

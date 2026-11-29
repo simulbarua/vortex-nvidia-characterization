@@ -1,0 +1,13 @@
+#!/bin/bash
+# inside the container: wgcost points with the diagnostic library
+G=/work/results/wgcost-20261124
+while IFS='|' read -r l o; do
+  d=$G/raw/vortex-${TAG:-baropt}-$l
+  RUN_DIR=$d VORTEX_PROFILING=1 vx-run /work/ubench/wgcost "$o" > /dev/null 2>&1
+  echo "vortex-${TAG:-baropt} $l $(grep -c PASSED $d/sim.log) $(grep -o 'cycles=[0-9]*' $d/sim.log | tail -1)"
+done <<'P'
+l256-g64-n0|-g 64 -l 256 -n 0
+l256-g64-n8|-g 64 -l 256 -n 8
+l16-g256-n0|-g 256 -l 16 -n 0
+l16-g256-n8|-g 256 -l 16 -n 8
+P

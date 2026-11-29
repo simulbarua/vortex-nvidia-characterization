@@ -1,0 +1,22 @@
+#!/bin/bash
+# Streaming bandwidth of one core with the BabelStream kernels (copy, mul, add, triad; float; local 256)
+# on both simulators. Per launch = C(R=2) - C(R=1). Array sizes: STREAM_SIZES in gpus/<gpu>/gpu.env
+# (1 work-group, L1-, L2- and DRAM-sized). 4 containers: small sizes and the DRAM size split by kernel.
+#   experiments/02-bandwidth/run [--gpu <gpu>] [name]      results/<gpu>/02-bandwidth/<name>/ (default bandwidth-<UTC date>)
+# Writes results.csv (bytes per cycle per kernel and size). Results: 22 Nov 2026, results/a100/02-bandwidth/bandwidth-20261122.
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-bandwidth-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" logs; versions "$OUT"
+cp bench/ubench/stream/* experiments/common/stream-bandwidth "$SELF" "$OUT/env/"
+[ -f "$OUT/results.csv" ] || echo "sim,config,kernel,type,array_bytes,elements,local,bytes_per_launch,cycles_r1,cycles_r2,cycles_per_launch,bytes_per_cycle,wall_r1,wall_r2,status" > "$OUT/results.csv"
+SMALL=${STREAM_SIZES% *}; BIG=${STREAM_SIZES##* }
+SB=/work/experiments/common/stream-bandwidth
+run() { local label=$1; shift; drun --name "bw-$GPU-$label" "$@" > "logs/$NAME-$label.log" 2>&1; }
+( run vx-a -e SIZES="$SMALL" "$IMAGE" $SB "$W" vortex
+  run vx-a2 -e SIZES="$BIG" -e KERNELS="copy mul" "$IMAGE" $SB "$W" vortex ) &
+( run vx-b -e SIZES="$BIG" -e KERNELS="add triad" "$IMAGE" $SB "$W" vortex ) &
+( run gs-a -e SIZES="$SMALL" "$IMAGE" $SB "$W" gpgpusim "$GS_CFG"
+  run gs-a2 -e SIZES="$BIG" -e KERNELS="copy mul" "$IMAGE" $SB "$W" gpgpusim "$GS_CFG" ) &
+( run gs-b -e SIZES="$BIG" -e KERNELS="add triad" "$IMAGE" $SB "$W" gpgpusim "$GS_CFG" ) &
+wait
+echo "BANDWIDTH-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

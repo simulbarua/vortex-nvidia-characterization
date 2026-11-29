@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # One image with both simulators, set up to run the same OpenCL program on each:
-#   - Vortex SimX (RISC-V GPU) with the Vortex POCL OpenCL runtime
+#   - Vortex SimX (RISC-V GPU, 64-bit, hardware profiles) with the Vortex POCL OpenCL runtime
 #   - GPGPU-Sim (Accel-Sim dev branch) in execution-driven mode, with its OpenCL
 #     runtime repaired and OpenCL C compiled to PTX by clang + libclc
 # No NVIDIA GPU, driver or traces are needed.
@@ -32,8 +32,10 @@ RUN if [ -n "$APT_MIRROR" ]; then \
       libxml2 libedit2 uuid-dev libboost-serialization-dev libpng-dev \
  && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd -g ${GID} dev && useradd -m -u ${UID} -g ${GID} -s /bin/bash dev \
- && mkdir -p /work && chown dev:dev /work
+# Reuse the group if the GID already exists in Ubuntu (e.g. GID 20 on macOS is "dialout" there).
+RUN (getent group ${GID} >/dev/null || groupadd -g ${GID} dev) \
+ && useradd -m -u ${UID} -g ${GID} -s /bin/bash dev \
+ && mkdir -p /work && chown ${UID}:${GID} /work
 
 # ---- CUDA 11.8 subset -------------------------------------------------------
 COPY --from=cuda /usr/local/cuda-11.8/bin/nvcc /usr/local/cuda-11.8/bin/nvcc.profile \
@@ -41,30 +43,37 @@ COPY --from=cuda /usr/local/cuda-11.8/bin/nvcc /usr/local/cuda-11.8/bin/nvcc.pro
 COPY --from=cuda /usr/local/cuda-11.8/targets/x86_64-linux/include /opt/cuda/include
 ENV CUDA_INSTALL_PATH=/opt/cuda PTXAS_CUDA_INSTALL_PATH=/opt/cuda
 
-# ---- Vortex prebuilt toolchain v3.0.1 (llvm-vortex, riscv32 gcc, libc, POCL) --
+# ---- Vortex prebuilt toolchain v3.0.2, 64-bit parts (llvm-vortex, riscv64 gcc, libc, POCL) --
 # Parts come from env/downloads (env/fetch_toolchain.sh) and are checked against
 # the committed checksum list before extraction.
-COPY env/vortex-toolchain-v3.0.1.sha256 /tmp/vortex-toolchain.sha256
-RUN --mount=type=bind,source=env/downloads/vortex-toolchain-v3.0.1,target=/tmp/tc \
+COPY env/vortex-toolchain-v3.0.2.sha256 /tmp/vortex-toolchain.sha256
+RUN --mount=type=bind,source=env/downloads/vortex-toolchain-v3.0.2,target=/tmp/tc \
     set -eux; cd /tmp/tc; sha256sum -c /tmp/vortex-toolchain.sha256; \
     T=/opt/vortex-tools; mkdir -p $T; \
     cat llvm-vortex/ubuntu/focal/llvm-vortex.tar.bz2.parta* | tar xj -C $T; \
-    cat riscv32-gnu-toolchain/ubuntu/focal/riscv32-gnu-toolchain.tar.bz2.parta* | tar xj -C $T; \
+    cat riscv64-gnu-toolchain/ubuntu/focal/riscv64-gnu-toolchain.tar.bz2.parta* | tar xj -C $T; \
     tar xjf pocl/ubuntu/focal/pocl.tar.bz2 -C $T; \
-    tar xjf libc32/libc32.tar.bz2 -C $T; \
-    tar xjf libcrt32/libcrt32.tar.bz2 -C $T; \
+    tar xjf libc64/libc64.tar.bz2 -C $T; \
+    tar xjf libcrt64/libcrt64.tar.bz2 -C $T; \
     mkdir -p $T/pocl/etc/OpenCL/vendors; \
     ls $T/pocl/lib/libpocl.so.*.* | head -1 > $T/pocl/etc/OpenCL/vendors/pocl.icd; \
     cat $T/pocl/etc/OpenCL/vendors/pocl.icd; ls $T
 ENV TOOLDIR=/opt/vortex-tools
 
-RUN mkdir -p /opt/vortex /opt/gpgpu-sim /opt/vnc/bin && chown dev:dev /opt/vortex /opt/gpgpu-sim
+RUN mkdir -p /opt/vortex /opt/gpgpu-sim /opt/vnc/bin && chown ${UID}:${GID} /opt/vortex /opt/gpgpu-sim
 USER dev
 
-# ---- Vortex SimX ----------------------------------------------------------------
-COPY --chown=dev:dev simulators/vortex /opt/vortex
-RUN set -eux; mkdir /opt/vortex/build; cd /opt/vortex/build; \
-    ../configure --xlen=32 --tooldir=/opt/vortex-tools; \
+# ---- Vortex SimX, 64-bit, built for one GPU profile ---------------------------------
+# The project's profile overlays (gpus/<gpu>/vortex/*.json, e.g. a100_ocl = upstream a100 with one
+# core and no tensor cores) are added to Vortex's profiles/. VX_PROFILE is the build's default
+# profile; runs pick another with PROFILE=<name> (vx-run rebuilds SimX for it).
+ARG VX_PROFILE=a100_ocl
+COPY --chown=${UID}:${GID} simulators/vortex /opt/vortex
+COPY --chown=${UID}:${GID} gpus/ /tmp/gpus/
+RUN set -eux; cp /tmp/gpus/*/vortex/*.json /opt/vortex/profiles/; ls /opt/vortex/profiles; \
+    mkdir /opt/vortex/build; cd /opt/vortex/build; \
+    ../configure --xlen=64 --tooldir=/opt/vortex-tools --profile=$VX_PROFILE; \
+    grep -E "^(XLEN|PROFILE|TOOLDIR)" config.mk; \
     make -s third_party -j"$(nproc)"; \
     make -s -C sim/simx -j"$(nproc)"; \
     make -s -C sw/kernel; \
@@ -73,9 +82,9 @@ RUN set -eux; mkdir /opt/vortex/build; cd /opt/vortex/build; \
     ls -l sw/runtime/
 ENV VORTEX_HOME=/opt/vortex VORTEX_BUILD=/opt/vortex/build
 
-# ---- GPGPU-Sim with the OpenCL fixes -------------------------------------------
-COPY --chown=dev:dev simulators/gpgpu-sim /opt/gpgpu-sim
-COPY --chown=dev:dev env/patches/gpgpu-sim /tmp/gpgpu-sim-patches
+# ---- GPGPU-Sim with the OpenCL fixes and 64 CTAs per SM (env/patches/gpgpu-sim) ----
+COPY --chown=${UID}:${GID} simulators/gpgpu-sim /opt/gpgpu-sim
+COPY --chown=${UID}:${GID} env/patches/gpgpu-sim /tmp/gpgpu-sim-patches
 ENV GPGPUSIM_ROOT=/opt/gpgpu-sim GPGPUSIM_CONFIG=gcc-11.4.0/cuda-11080/release \
     NVOPENCL_LIBDIR=/usr/lib/x86_64-linux-gnu NVOPENCL_INCDIR=/usr/include
 RUN set -eux; cd /opt/gpgpu-sim; \
@@ -102,7 +111,8 @@ ARG REPO_COMMIT=unknown
 RUN { echo "repo            $REPO_COMMIT"; \
       echo "vortex          $VORTEX_COMMIT"; \
       echo "gpgpu-sim       $GPGPUSIM_COMMIT (+ env/patches/gpgpu-sim)"; \
-      echo "vortex-toolchain v3.0.1 (vortex-toolchain-prebuilt 8a50bcea, ubuntu/focal)"; \
+      echo "vortex-toolchain v3.0.2 (vortex-toolchain-prebuilt 6cff3efd, ubuntu/focal, 64-bit)"; \
+      echo "vortex profile  $VX_PROFILE (default)"; \
       echo "cuda subset     $(/opt/cuda/bin/ptxas --version | tail -1)"; \
       echo "clang/libclc    $(clang-14 --version | head -1)"; \
       echo "host gcc        $(gcc --version | head -1)"; } > /opt/vnc/VERSIONS

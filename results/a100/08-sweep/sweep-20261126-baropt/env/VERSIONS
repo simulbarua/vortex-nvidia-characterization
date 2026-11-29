@@ -1,0 +1,5 @@
+date_utc  2026-11-26T21:06:56Z start (FILTER=\|vx-(nw-n512|nw-n1024|hotspot-r256)-)
+image     vnc-env:profile-test-cta64 sha256:bc6b6d4cfc3de7957d94eaa5fb874404c8514dd64cd910e37e4bbf5bff7c4e5c
+vxlib     diag/kernel-riscv64-barrier-opt2.bc sha256 aabf501307ba7a43
+host      Mac, Colima + Rosetta (linux/amd64), 8 CPUs, 8 jobs at a time
+SWEEP-DONE 2026-11-26T22:11:21Z (FILTER=\|vx-(nw-n512|nw-n1024|hotspot-r256)-)

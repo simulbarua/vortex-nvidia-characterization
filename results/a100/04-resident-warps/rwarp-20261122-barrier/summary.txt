@@ -1,0 +1,42 @@
+== -g 1
+PASSED!
+PERF: core0: dcache: reqs=4445, miss_r=2938 (hit=16%), miss_w=640 (hit=33%), evicts=0, bank_st=3970 (utility=53%)
+PERF: core0: l2cache: reqs=6585, miss_r=721 (hit=7%), miss_w=2930 (hit=50%), evicts=0
+PERF: instrs=4472, cycles=21720, IPC=0.206
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+== -g 1 -b
+PASSED!
+PERF: core0: dcache: reqs=4823, miss_r=2932 (hit=20%), miss_w=640 (hit=44%), evicts=0, bank_st=4413 (utility=52%)
+PERF: core0: l2cache: reqs=6778, miss_r=722 (hit=7%), miss_w=2923 (hit=51%), evicts=0
+PERF: instrs=4648, cycles=23393, IPC=0.199
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+== -g 8 -b
+PASSED!
+PERF: core0: dcache: reqs=34868, miss_r=20368 (hit=21%), miss_w=4595 (hit=50%), evicts=0, bank_st=36741 (utility=49%)
+PERF: core0: l2cache: reqs=35186, miss_r=5565 (hit=14%), miss_w=20235 (hit=30%), evicts=0
+PERF: instrs=37184, cycles=71566, IPC=0.520
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+== -g 24 -b
+PASSED!
+PERF: core0: dcache: reqs=86201, miss_r=56066 (hit=17%), miss_w=8318 (hit=55%), evicts=0, bank_st=89655 (utility=49%)
+PERF: core0: l2cache: reqs=88360, miss_r=14080 (hit=16%), miss_w=54735 (hit=24%), evicts=0
+PERF: instrs=95296, cycles=202121, IPC=0.471
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+== -g 1 -m 1024
+PASSED!
+PERF: core0: dcache: reqs=4952, miss_r=2931 (hit=23%), miss_w=640 (hit=44%), evicts=0, bank_st=4766 (utility=51%)
+PERF: core0: l2cache: reqs=6780, miss_r=722 (hit=7%), miss_w=2923 (hit=51%), evicts=0
+PERF: instrs=4880, cycles=22539, IPC=0.217
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+== -g 24 -m 1024
+PASSED!
+PERF: core0: dcache: reqs=89395, miss_r=56226 (hit=21%), miss_w=8220 (hit=55%), evicts=0, bank_st=93006 (utility=49%)
+PERF: core0: l2cache: reqs=88360, miss_r=14080 (hit=16%), miss_w=54757 (hit=24%), evicts=0
+PERF: instrs=100864, cycles=95294, IPC=1.058
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb

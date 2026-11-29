@@ -1,0 +1,1 @@
+status=PASSED l1=32.5 l2=284.4 dram=391.3

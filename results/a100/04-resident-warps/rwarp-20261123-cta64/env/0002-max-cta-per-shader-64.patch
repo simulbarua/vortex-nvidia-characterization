@@ -1,0 +1,18 @@
+Raise the compile-time cap on resident CTAs per SM from 32 to 64, so the
+-gpgpu_shader_cta limit can match Vortex (one work-group per warp slot, 64 warp
+slots per core in the a100 profile). The macro only sizes per-CTA arrays and an
+assert; the runtime limit stays -gpgpu_shader_cta.
+
+--- a/src/abstract_hardware_model.h	2026-11-23 18:57:57.903893460 +0000
++++ b/src/abstract_hardware_model.h	2026-11-23 18:57:57.909893377 +0000
+@@ -58,8 +58,8 @@
+ class kernel_info_t;
+ class gpgpu_context;
+ 
+-// Set a hard limit of 32 CTAs per shader [cuda only has 8]
+-#define MAX_CTA_PER_SHADER 32
++// Set a hard limit of 64 CTAs per shader (was 32; raised to match Vortex, see patch 0002)
++#define MAX_CTA_PER_SHADER 64
+ #define MAX_BARRIERS_PER_CTA 16
+ 
+ // After expanding the vector input and output operands

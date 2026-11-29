@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Add another NVIDIA GPU: writes gpus/<name>/ (Vortex profile overlays, gpu.env, matched GPGPU-Sim config).
+  tools/new-gpu --list                         the GPUs Vortex has a profile for, and their GPGPU-Sim base (gpus/pairs.txt)
+  tools/new-gpu <name>                         a GPU from that list, e.g.  tools/new-gpu h100
+  tools/new-gpu <name> <vortex profile> <gpgpu-sim tested config>    any other pairing
+Then calibrate GPGPU-Sim's latency knobs against Vortex and check:
+  tools/calibrate <name> --apply && tools/calibrate <name>
+and run any experiment with --gpu <name> (e.g. experiments/05-rodinia/run --gpu h100). The README's
+"Compare another NVIDIA GPU" section has the whole procedure.
+
+The overlay <name>_ocl keeps the upstream profile but uses one core and turns the tensor cores off (OpenCL does
+not use them); <name>_ocl_novm also turns virtual memory off. Footprints in gpu.env are derived from the
+resolved cache sizes the same way the a100 values relate to its 192 KB L1 / 40 MB L2. Pairs marked "no" in
+gpus/pairs.txt are refused (FORCE=1 to try anyway). On failure the half-made gpus/<name>/ is removed.
+Env: IMAGE (default vnc-env:latest)."""
+import json, os, re, shutil, subprocess, sys
+
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+pairs = {}
+for ln in open("gpus/pairs.txt"):
+    if ln.strip() and not ln.startswith("#"):
+        f = [x.strip() for x in ln.split("|")]
+        pairs[f[0]] = dict(vprof=f[1], gbase=f[2], match=f[3], note=f[4])
+args = sys.argv[1:]
+if args in (["--list"], ["-l"]):
+    print(f"{'name':<12} {'vortex profile':<15} {'gpgpu-sim config':<17} {'match':<10} {'defined':<8} note")
+    for n, p in pairs.items():
+        print(f"{n:<12} {p['vprof']:<15} {p['gbase']:<17} {p['match']:<10} {'yes' if os.path.exists('gpus/' + n) else '-':<8} {p['note']}")
+    sys.exit(0)
+if len(args) == 1 and args[0] in pairs:
+    name = args[0]; vprof, gbase, match = pairs[name]["vprof"], pairs[name]["gbase"], pairs[name]["match"]
+elif len(args) == 3:
+    name, vprof, gbase = args; match = "custom"
+else:
+    sys.exit(__doc__ + (f"\nunknown GPU {args[0]!r}: see tools/new-gpu --list" if len(args) == 1 else ""))
+if match == "no" and not os.environ.get("FORCE"):
+    sys.exit(f"{name}: {pairs[name]['note']} (FORCE=1 to try anyway)")
+image = os.environ.get("IMAGE", "vnc-env:latest")
+G = f"gpus/{name}"
+if os.path.exists(G): sys.exit(f"{G} exists (delete it to start again)")
+
+def cleanup_on_error(kind, value, tb):   # do not leave a half-made gpus/<name>/ that blocks a retry
+    if os.path.isdir(G): shutil.rmtree(G); print(f"new-gpu: failed, removed {G}/", file=sys.stderr)
+    sys.__excepthook__(kind, value, tb)
+sys.excepthook = cleanup_on_error
+
+def incontainer(cmd):
+    return subprocess.run(["docker", "run", "--rm", "--platform", "linux/amd64", image, "bash", "-c", cmd],
+                          check=True, capture_output=True, text=True).stdout
+
+base = json.loads(incontainer(f"cat /opt/vortex/profiles/{vprof}.json"))
+chain, p = [base], base            # the profile and the ones it extends (h200 extends h100, ...)
+while p.get("extends"):
+    p = json.loads(incontainer(f"cat /opt/vortex/profiles/{p['extends']}.json")); chain.append(p)
+gcfg = incontainer(f"cat $GPGPUSIM_ROOT/configs/tested-cfgs/{gbase}/gpgpusim.config")
+glat = {k: re.search(rf"^-{k}\s+(\d+)", gcfg, re.M) for k in ("gpgpu_l1_latency", "gpgpu_l2_rop_latency", "dram_latency")}
+if not all(glat.values()): sys.exit(f"{gbase}: latency options not found")
+
+os.makedirs(f"{G}/vortex")
+core = {"VX_CFG_EXT_TCU_ENABLE": False}
+core.update({k: False for q in chain for k in q.get("core", {}) if re.match(r"VX_CFG_TCU_\w+_ENABLE$", k)})
+ocl = {"name": f"{name}_ocl", "extends": vprof,
+       "description": f"CMPE214: the {vprof} profile cut to one core, with tensor cores off (OpenCL does not use them).",
+       "core": core, "chip": {"VX_CFG_NUM_CLUSTERS": 1, "VX_CFG_NUM_CORES": 1},
+       "sources": {"EXT_TCU_ENABLE": "Off: OpenCL kernels never use the tensor cores; their sub-options go off with it",
+                   "NUM_CORES": "One core (one SM) per simulation, as for the a100 matched configuration"}}
+json.dump(ocl, open(f"{G}/vortex/{name}_ocl.json", "w"), indent=2)
+json.dump({"name": f"{name}_ocl_novm", "extends": f"{name}_ocl", "core": {"VX_CFG_VM_ENABLE": False},
+           "sources": {"VM_ENABLE": "Virtual memory off: GPGPU-Sim models no address translation"}},
+          open(f"{G}/vortex/{name}_ocl_novm.json", "w"), indent=2)
+
+def write_env(fp):
+    open(f"{G}/gpu.env", "w").write(f"""# GPU definition, sourced by experiments/common/env.sh and tools/. See gpus/README.md.
+# Made by tools/new-gpu {name} {vprof} {gbase} (GPGPU-Sim base: {match}): {base.get('description', vprof)}
+
+VX_BASE_PROFILE={vprof}
+VX_PROFILE={name}_ocl
+VX_PROFILE_NOVM={name}_ocl_novm
+
+# GPGPU-Sim tested config and latency knobs (start: {gbase}'s own values; tools/calibrate {name} --apply)
+GS_BASE={gbase}
+GS_L1_LATENCY={glat['gpgpu_l1_latency'].group(1)}
+GS_L2_ROP_LATENCY={glat['gpgpu_l2_rop_latency'].group(1)}
+GS_DRAM_LATENCY={glat['dram_latency'].group(1)}
+
+# Footprints from the resolved cache sizes (L1 {fp['l1']} B, L2 {fp['l2']} B)
+CHASE_L1={fp['c1']}
+CHASE_L2={fp['c2']}
+CHASE_DRAM=131072
+STREAM_SIZES="1024 {fp['s1']} {fp['s2']} {fp['s3']}"
+DRAM_ELEMS={fp['s3'] // 4}
+""")
+
+a100 = dict(l1=196608, l2=41943040, c1=65536, c2=4194304, s1=32768, s2=1048576, s3=33554432)
+write_env(a100)   # placeholder footprints until the profile is resolved
+subprocess.run(["tools/make-matched-config", name], check=True)
+v = {m.group(1): int(m.group(2)) for m in re.finditer(r"#define VX_CFG_(\w+) (\d+)\b", open(f"{G}/vortex-resolved.h").read())}
+l1, l2 = v["DCACHE_SIZE"], v["L2_SIZE"]
+floor2 = lambda x: 1 << (int(x).bit_length() - 1)
+ceil2 = lambda x: 1 << (int(x) - 1).bit_length()
+fp = dict(l1=l1, l2=l2, c1=floor2(l1 / 3), c2=min(4 << 20, floor2(l2 / 8)), s1=floor2(l1 / 6),
+          s2=min(1 << 20, floor2(l2 / 24)), s3=ceil2(l2 * 2 / 3 + 1))
+if fp["c2"] <= 2 * l1: print(f"warning: L2 chase {fp['c2']} B is not well above the L1 ({l1} B)", file=sys.stderr)
+write_env(fp)
+if v.get("NUM_WARPS", 0) > 64: print("warning: more than 64 warps; GPGPU-Sim's CTA cap (patch 0002) is 64", file=sys.stderr)
+print(f"wrote {G}/ (gpu.env, vortex/{name}_ocl*.json, gpgpusim/, vortex-resolved.h)")
+print(f"next: tools/calibrate {name} --apply, then tools/calibrate {name} to check")

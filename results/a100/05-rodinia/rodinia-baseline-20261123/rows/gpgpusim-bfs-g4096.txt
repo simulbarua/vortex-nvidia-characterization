@@ -1,0 +1,1 @@
+status=PASSED wall=0:11.72 launches=16 cycles=104888 thread_insn=1482338

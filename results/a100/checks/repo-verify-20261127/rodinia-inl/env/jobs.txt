@@ -1,0 +1,1 @@
+vortex nw n512 1 -n 512 -p 10

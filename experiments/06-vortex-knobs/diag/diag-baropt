@@ -1,0 +1,15 @@
+#!/bin/bash
+# Diagnostic: Vortex runs with a POCL kernel library in which barrier() is optimised and inlinable
+# (diag/kernel-riscv64-barrier-opt.bc, made from the image's kernel-riscv64.bc: barrier()'s
+# attribute group noinline/optnone/frame-pointer replaced by "convergent nounwind", then
+# sroa/early-cse/instcombine/simplifycfg). Everything else unchanged.
+cd ~/projects/vnc-profile-test
+I=vnc-env:profile-test-cta64; B=/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc
+M="-v $PWD:/work -v $PWD/diag/kernel-riscv64-barrier-opt.bc:$B:ro"
+K=/work/results/vx-knobs-20261124
+docker run --rm $M $I /work/ubench/rodinia-one $K vortex hotspot r256-i4-baropt "-r 256 -c 256 -y 2 -i 4 -b 16" 1 &
+docker run --rm $M $I /work/ubench/rodinia-one $K vortex nw n512-baropt "-n 512 -p 10" 1 &
+docker run --rm $M $I /work/ubench/diag-baropt-wg &
+docker run --rm $M $I /work/ubench/diag-baropt-dis &
+wait
+echo DIAG-BAROPT-DONE

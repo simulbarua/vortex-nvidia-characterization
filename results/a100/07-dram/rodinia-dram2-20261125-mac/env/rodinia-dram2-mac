@@ -1,0 +1,32 @@
+#!/bin/bash
+# Mac part of the second DRAM-sized queue (moved off the build server, which was CPU-throttled):
+# Vortex Hotspot 2048 with the shipped library, BabelStream triad at 32 MiB with class-7 counters (1 and 2
+# launches), and the no-VM diagnostic triad_n with 1 launch (its 2-launch run finished on the server).
+# Runs the amd64 image through Colima + Rosetta (cycle-exact with the server, results/mac-verify-20261125).
+#   ubench/rodinia-dram2-mac        results: results/rodinia-dram2-20261125-mac/, results/dram-bw-20261125/raw/
+set -uo pipefail
+cd "$(dirname "$0")/.."
+I=vnc-env:profile-test-cta64; NAME=rodinia-dram2-20261125-mac
+OUT=results/$NAME; W=/work/$OUT; SD=/work/results/dram-bw-20261125/raw
+mkdir -p "$OUT/env" "$OUT/raw" "$OUT/rows" results/dram-bw-20261125/raw logs
+cp "$0" ubench/rodinia-one vortex-profiles/a100_ocl_novm.json env/SOURCE-COMMITS "$OUT/env/"
+{
+  echo "date_utc  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "image     $I $(docker image inspect $I --format '{{.Id}}')"
+  echo "host      Mac, Colima + Rosetta (linux/amd64), $(docker info --format '{{.NCPU}}') CPUs"
+} > "$OUT/env/VERSIONS"
+NV="-v $PWD/vortex-profiles/a100_ocl_novm.json:/opt/vortex/profiles/a100_ocl_novm.json:ro -e PROFILE=a100_ocl_novm"
+SDO="-k triad_n -m 16 -n 8388608 -l 256"
+cat > "$OUT/env/jobs.txt" <<J
+mac-vx-hotspot-shp||/work/ubench/rodinia-one $W vortex hotspot r2048-i4-shp "-r 2048 -c 2048 -y 2 -i 4 -b 16" 1
+mac-bs-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-n8M-c7-r2 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 2"'
+mac-bs-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-n8M-c7-r1 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 1"'
+mac-sd-novm-r1|$NV -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-novm-m16-n8M-c7-r1 vx-run /work/ubench/stream-diag "$SDO -r 1"'
+J
+export I
+tr '\n' '\0' < "$OUT/env/jobs.txt" | xargs -0 -P ${PAR:-4} -n 1 bash -c '
+  IFS="|" read -r n m c <<< "$1"
+  echo "start $n $(date -u +%T)"
+  eval docker run --rm --platform linux/amd64 --name $n -v $PWD:/work -e TIME_LIMIT=108000 $m $I $c
+  echo "end $n rc=$? $(date -u +%T)"' _ >> logs/$NAME.log 2>&1
+echo "RODINIA-DRAM2-MAC-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$OUT/env/VERSIONS" >> logs/$NAME.log

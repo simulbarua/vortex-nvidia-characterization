@@ -1,0 +1,23 @@
+Diagnostic POCL kernel library with an optimised, inlinable barrier() (made 24-25 Nov 2026 inside
+vnc-env:profile-test-cta64; LLVM tools from /opt/vortex-tools/llvm-vortex/bin).
+
+Source: /opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc (as shipped in the image).
+In the source, barrier(unsigned) = @_Z7barrierj uses attribute group #16 =
+  { convergent noduplicate noinline nounwind optnone "frame-pointer"="all" ... }
+
+v1 (diag/kernel-riscv64-barrier-opt.bc), hung Hotspot:
+  llvm-dis kernel-riscv64.bc -o a.ll
+  sed: "define void @_Z7barrierj(i32 noundef signext %0) #16 {"
+       -> "define void @_Z7barrierj(i32 noundef signext %0) convergent nounwind {"
+  llvm-as; opt -passes="function(sroa,early-cse,instcombine,simplifycfg)"
+
+v2 (diag/kernel-riscv64-barrier-opt2.bc), used for the results:
+  llvm-dis v1 -o a.ll
+  inside @_Z7barrierj only: the inline-asm calls (fence w,w; csrr 0xcd0; csrr 0xcd2;
+  .insn r 11,4,0,x0,rs1,rs2 = vx_bar) had attribute group { nounwind }; change them to a new
+  group "attributes #99 = { convergent nounwind }"
+  llvm-as b.ll -o kernel-riscv64-barrier-opt2.bc
+  check: llvm-dis shows barrier and its asm calls with { convergent nounwind }
+
+Use: mount over the library path, e.g.
+  docker run -v $PWD/diag/kernel-riscv64-barrier-opt2.bc:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro ...

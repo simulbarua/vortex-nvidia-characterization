@@ -1,0 +1,1 @@
+status=FAILED(rc=124) wall= launches=18 cycles=57782556 thread_insn=757983291

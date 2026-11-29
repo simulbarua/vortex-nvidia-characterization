@@ -1,0 +1,32 @@
+#!/bin/bash
+# Write gpus/<gpu>/gpgpusim/gpgpusim.config: GPGPU-Sim's tested config $GS_BASE edited to match the
+# resolved Vortex profile $VX_PROFILE, with the latency knobs in gpus/<gpu>/gpu.env.
+#   tools/make-matched-config [<gpu>]      (default a100; IMAGE as for the experiments)
+# Also writes gpus/<gpu>/vortex-resolved.h (every resolved Vortex setting, for reference).
+# For a100 it compares the result with gpus/a100/gpgpusim-A100_VX1C.ref (the config the 21-27 Nov 2026
+# results used). With the archived knobs (29/166/36) they must be the same; after tools/calibrate --apply
+# changed the knobs they differ by design, so the difference is reported, not an error (STRICT_REF=1: error).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+GPU=${1:-${GPU:-a100}}; G=gpus/$GPU
+source "$G/gpu.env"
+IMAGE=${IMAGE:-vnc-env:latest}
+M=""; for p in "$G"/vortex/*.json; do M+=" -v $PWD/$p:/opt/vortex/profiles/$(basename "$p"):ro"; done
+mkdir -p "$G/gpgpusim"
+# shellcheck disable=SC2086
+docker run --rm --platform linux/amd64 -v "$PWD:/work" $M "$IMAGE" bash -c "set -e
+  cd /opt/vortex
+  F=\$(python3 ci/gen_config.py --config=VX_config.toml --profile=$VX_PROFILE --xlen=64 --merge-configs --cflags=)
+  python3 ci/gen_config.py --config=VX_config.toml --format=cpp --resolved --xlen=64 --cflags=\"\$F -DVX_CFG_XLEN=64\" \
+    -o /work/$G/vortex-resolved.h
+  B=\$GPGPUSIM_ROOT/configs/tested-cfgs/$GS_BASE
+  cp \$B/gpgpusim.config /work/$G/gpgpusim/.base-gpgpusim.config
+  for f in \$B/*; do [ \$(basename \$f) = gpgpusim.config ] || cp \$f /work/$G/gpgpusim/; done"
+python3 tools/matched_config.py "$G/vortex-resolved.h" "$G/gpgpusim/.base-gpgpusim.config" "$G/gpgpusim/gpgpusim.config" \
+  "$GS_L1_LATENCY" "$GS_L2_ROP_LATENCY" "$GS_DRAM_LATENCY" "$VX_PROFILE (gpus/$GPU)"
+rm -f "$G/gpgpusim/.base-gpgpusim.config"
+if [ -f "$G/gpgpusim-A100_VX1C.ref" ]; then
+  python3 tools/matched_config.py --compare "$G/gpgpusim-A100_VX1C.ref" "$G/gpgpusim/gpgpusim.config" || {
+    echo "make-matched-config: differs from $G/gpgpusim-A100_VX1C.ref (the archived A100 results used the reference)" >&2
+    [ -z "${STRICT_REF:-}" ] || exit 1; }
+fi

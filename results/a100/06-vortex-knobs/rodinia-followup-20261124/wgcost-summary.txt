@@ -1,0 +1,13 @@
+gpgpusim l256-g64-n0 1 vx_cycles= gs_cycles=3805
+vortex l256-g64-n0 1 vx_cycles=cycles=45577 gs_cycles=
+gpgpusim l256-g128-n0 1 vx_cycles= gs_cycles=6945
+vortex l256-g128-n0 1 vx_cycles=cycles=83319 gs_cycles=
+gpgpusim l256-g64-n8 1 vx_cycles= gs_cycles=12551
+vortex l256-g64-n8 1 vx_cycles=cycles=251407 gs_cycles=
+vortex l16-g256-n0 1 vx_cycles=cycles=16868 gs_cycles=
+gpgpusim l16-g256-n0 1 vx_cycles= gs_cycles=1322
+gpgpusim l16-g512-n0 1 vx_cycles= gs_cycles=2397
+vortex l16-g512-n0 1 vx_cycles=cycles=26864 gs_cycles=
+gpgpusim l16-g256-n8 1 vx_cycles= gs_cycles=6224
+vortex l16-g256-n8 1 vx_cycles=cycles=118749 gs_cycles=
+WGCOST-DONE

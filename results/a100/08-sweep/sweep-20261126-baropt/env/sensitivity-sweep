@@ -1,0 +1,116 @@
+#!/bin/bash
+# Sensitivity sweep: change one setting at a time from the matched configuration (Vortex profile a100_ocl,
+# GPGPU-Sim configs/A100_VX1C) and rerun the L2-sized Rodinia/BabelStream points on both simulators.
+# Settings on both simulators where both have the knob, plus Vortex-only and GPGPU-Sim-only settings.
+# DRAM-side settings also run one DRAM-sized streaming point (diagnostic triad_n, 32 MiB per array,
+# Vortex with virtual memory off). Latency settings are checked with the pointer chase.
+#   ubench/sensitivity-sweep               all jobs (jobs whose row already says PASSED are skipped)
+#   FILTER=<regex> ubench/sensitivity-sweep  only job ids matching the regex
+#   DRY=1 ubench/sensitivity-sweep           write jobs.txt and configs, run nothing
+#   VX_LIB=<file> NAME=<name> ...           Vortex with another POCL kernel library (path relative to this folder)
+# Results: results/$NAME/ (default sweep-20261126; rows/<id>.txt, raw/<id>/), log logs/$NAME.log
+set -uo pipefail
+cd "$(dirname "$0")/.."
+I=vnc-env:profile-test-cta64; NAME=${NAME:-sweep-20261126}; VX_LIB=${VX_LIB:-}; OUT=results/$NAME; W=/work/$OUT
+mkdir -p "$OUT/env" "$OUT/configs" "$OUT/rows" "$OUT/raw" logs
+
+DL1="S:256:128:6,F:T:m:L:L,A:64:64,16:0,32"      # A100_VX1C values the knobs below edit
+DL2="S:256:128:20,F:B:m:L:X,A:32:4,32:0,32"
+# knob | applies to (both/vx/gs) | DRAM point (D) | Vortex -DVX_CFG_ overrides | Vortex profile | GPGPU-Sim edits
+KNOBS=$(cat <<K
+base|both|D|||
+l1lat-m5|both||DCACHE_LATENCY=1||gpgpu_l1_latency=24
+l1lat-p16|both||L1_LINK_LATENCY=8||gpgpu_l1_latency=45
+l2lat-m100|both||L2_LINK_LATENCY=11||gpgpu_l2_rop_latency=66
+l2lat-p100|both||L2_LINK_LATENCY=111||gpgpu_l2_rop_latency=266
+dramlat-p45|both|D|PLATFORM_MEMORY_LATENCY=56||dram_latency=81
+dramlat-p90|both|D|PLATFORM_MEMORY_LATENCY=101||dram_latency=126
+l1-96k|both||DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6||gpgpu_cache:dl1=${DL1/:6,/:3,}
+l1-384k|both||DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6||gpgpu_cache:dl1=${DL1/:6,/:12,};gpgpu_unified_l1d_size=384
+l2-10m|both||L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10||gpgpu_cache:dl2=${DL2/:20,/:5,}
+l2-4m|both||L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10||gpgpu_cache:dl2=${DL2/:20,/:2,}
+l1mshr16|both|D|DCACHE_MSHR_SIZE=16||gpgpu_cache:dl1=${DL1/A:64:64/A:16:64}
+l1mshr128|both|D|DCACHE_MSHR_SIZE=128||gpgpu_cache:dl1=${DL1/A:64:64/A:128:64}
+l2mshr8|both|D|L2_MSHR_SIZE=8||gpgpu_cache:dl2=${DL2/A:32:4/A:8:4}
+l2mshr128|both|D|L2_MSHR_SIZE=128||gpgpu_cache:dl2=${DL2/A:32:4/A:128:4}
+warps16|both||NUM_WARPS=16||gpgpu_shader_core_pipeline=512:32
+warps32|both||NUM_WARPS=32||gpgpu_shader_core_pipeline=1024:32
+ch16|both|D|PLATFORM_MEMORY_NUM_BANKS=16||gpgpu_n_mem=16;gpgpu_cache:dl2=${DL2/S:256:/S:512:}
+ch8|both|D|PLATFORM_MEMORY_NUM_BANKS=8||gpgpu_n_mem=8;gpgpu_cache:dl2=${DL2/S:256:/S:1024:}
+lsu16|vx||NUM_LSU_LANES=16||
+lsu32|vx||NUM_LSU_LANES=32||
+alu8|vx||NUM_ALU_LANES=8,NUM_FPU_LANES=8||
+alu32|vx||NUM_ALU_LANES=32,NUM_FPU_LANES=32||
+sfu4|vx||NUM_SFU_BLOCKS=4||
+iss2|vx||ISSUE_WIDTH=2,FETCH_WIDTH=2||
+iss8|vx||ISSUE_WIDTH=8||
+dc8|vx||DCACHE_NUM_BANKS=8||
+dc16|vx||DCACHE_NUM_BANKS=16||
+lmem32|vx||LMEM_NUM_BANKS=32||
+dtlb64|vx||DTLB_SIZE=64||
+l2tlb2k|vx||L2_TLB_SIZE=2048||
+tlbmshr16|vx||L1_TLB_MSHR_SIZE=16||
+novm|vx|||a100_ocl_novm|
+regs2x|gs||||gpgpu_shader_registers=131072
+K
+)
+# point | app dir | program options | host sources | minutes Vortex | minutes GPGPU-Sim (for ordering)
+POINTS=$(cat <<P
+nw-n1024|/work/rodinia/nw|-n 1024 -p 10|main.cc|9|13
+bfs-g65536|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc|5|5
+hotspot-r256|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc|3|2
+nw-n512|/work/rodinia/nw|-n 512 -p 10|main.cc|2|2
+gaussian-s64|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp|1|1
+triad-1m-r1|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc|1|1
+triad-1m-r2|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc|2|2
+P
+)
+# triadn-32m is 1 launch, triadn-32m-r2 2 launches; per launch = difference (the program also runs an init kernel)
+DRAMPT="triadn-32m|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc|40|40
+triadn-32m-r2|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc|60|60"
+CHASE="base l1lat-m5 l1lat-p16 l2lat-m100 l2lat-p100 dramlat-p45 dramlat-p90"
+
+# GPGPU-Sim config per knob: A100_VX1C with the knob's lines replaced
+while IFS='|' read -r k sc d vx prof gs; do
+  [ -n "$gs" ] || continue
+  c=$OUT/configs/$k; mkdir -p "$c"; cp configs/A100_VX1C/gpgpusim.config "$c/"
+  IFS=';' read -ra eds <<< "$gs"
+  for e in "${eds[@]}"; do
+    n=${e%%=*}; v=${e#*=}
+    grep -q -E "^-${n}( |\$)" "$c/gpgpusim.config" || { echo "no -$n in A100_VX1C" >&2; exit 1; }
+    sed -i '' -E "s#^-${n}( .*)?\$#-${n} ${v}#" "$c/gpgpusim.config"
+  done
+  echo "# sweep knob $k: $gs" >> "$c/gpgpusim.config"
+done <<< "$KNOBS"
+
+# jobs: minutes | id | sim | kind | Vortex overrides | Vortex profile | GPGPU-Sim config | app | options | sources
+J=$OUT/env/jobs.txt; : > "$J.tmp"
+gscfg() { [ -d "$OUT/configs/$1" ] && echo "$W/configs/$1" || echo /work/configs/A100_VX1C; }
+while IFS='|' read -r k sc d vx prof gs; do
+  pts=$POINTS; [ "$d" = D ] && pts+=$'\n'"$DRAMPT"
+  while IFS='|' read -r p app opts srcs mv mg; do
+    vprof=$prof; [[ "$p" == triadn-32m* ]] && [ -z "$vprof" ] && vprof=a100_ocl_novm
+    [ "$sc" != gs ] && echo "$mv|vx-$p-$k|vortex|run|$vx|$vprof||$app|$opts|$srcs" >> "$J.tmp"
+    [ "$sc" != vx ] && echo "$mg|gs-$p-$k|gpgpusim|run|||$(gscfg $k)|$app|$opts|$srcs" >> "$J.tmp"
+  done <<< "$pts"
+  if [[ " $CHASE " == *" $k "* ]]; then
+    echo "6|vx-chase-$k|vortex|chase|$vx|$prof||||" >> "$J.tmp"
+    echo "25|gs-chase-$k|gpgpusim|chase|||$(gscfg $k)|||" >> "$J.tmp"
+  fi
+done <<< "$KNOBS"
+sort -t'|' -k1,1nr -s "$J.tmp" > "$J"; rm "$J.tmp"
+echo "$(wc -l < "$J") jobs in $J"
+
+cp "$0" ubench/sweep-one ubench/sweep-chase ubench/sweep-job vortex-profiles/a100_ocl_novm.json \
+   vortex/profiles/a100_ocl.json configs/A100_VX1C/gpgpusim.config env/SOURCE-COMMITS ubench/sweep-table.py "$OUT/env/" 2>/dev/null
+[ -n "$VX_LIB" ] && cp "$VX_LIB" "$OUT/env/"
+[ -n "${DRY:-}" ] && exit 0
+{
+  echo "date_utc  $(date -u +%Y-%m-%dT%H:%M:%SZ) start${FILTER:+ (FILTER=$FILTER)}"
+  echo "image     $I $(docker image inspect $I --format '{{.Id}}')"
+  echo "vxlib     ${VX_LIB:-as shipped in the image}${VX_LIB:+ sha256 $(shasum -a 256 "$VX_LIB" | cut -c1-16)}"
+  echo "host      Mac, Colima + Rosetta (linux/amd64), $(docker info --format '{{.NCPU}}') CPUs, ${PAR:-8} jobs at a time"
+} >> "$OUT/env/VERSIONS"
+export I OUT W VX_LIB
+grep -E -- "${FILTER:-.}" "$J" | tr '\n' '\0' | xargs -0 -P "${PAR:-8}" -n 1 bash ubench/sweep-job >> "logs/$NAME.log" 2>&1
+echo "SWEEP-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)${FILTER:+ (FILTER=$FILTER)}" | tee -a "$OUT/env/VERSIONS" >> "logs/$NAME.log"
