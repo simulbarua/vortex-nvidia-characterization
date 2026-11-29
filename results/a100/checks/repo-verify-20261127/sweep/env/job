@@ -1,0 +1,22 @@
+#!/bin/bash
+# One sweep job on the host (called by experiments/08-sweep/run with one jobs.txt line; needs the
+# environment that run exports). Skips the job if its row already says PASSED.
+set -uo pipefail
+IFS='|' read -r min id sim kind vx prof gcfg app opts srcs <<< "$1"
+grep -q 'status=PASSED' "$OUT/rows/$id.txt" 2>/dev/null && { echo "skip $id (passed)"; exit 0; }
+a=(--name "sw-$GPU-$id" -e TIME_LIMIT="${TIME_LIMIT:-21600}")
+if [ "$sim" = vortex ]; then
+  a+=(-e "VXCFG=$vx")
+  [ -n "$VX_LIB" ] && a+=(-v "$REPO/$VX_LIB:$POCL_LIB:ro")
+  [ -n "$prof" ] && a+=(-e "PROFILE=$prof")
+else
+  a+=(-e "GS_CFG=$gcfg")
+fi
+echo "start $id $(date -u +%T)"
+if [ "$kind" = chase ]; then
+  drun "${a[@]}" "$IMAGE" /work/experiments/common/sweep-chase "$W" "$sim" "$id"
+else
+  # shellcheck disable=SC2086
+  drun "${a[@]}" "$IMAGE" /work/experiments/common/sweep-one "$W" "$sim" "$app" "$id" "$opts" $srcs
+fi
+echo "end $id rc=$? $(date -u +%T) $(cat "$OUT/rows/$id.txt" 2>/dev/null)"

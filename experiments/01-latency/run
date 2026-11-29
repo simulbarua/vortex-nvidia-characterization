@@ -1,0 +1,21 @@
+#!/bin/bash
+# Load-to-use latency of L1, L2 and DRAM on both simulators: one work-item pointer chase over device
+# pointers (bench/ubench/pchase), latency = (cycles(512 loads) - cycles(256 loads)) / 256.
+# Footprints CHASE_L1/L2/DRAM from gpus/<gpu>/gpu.env; L1 and L2 chains get one warm pass.
+# One container per simulator and level (6 in parallel). Writes table.md with the profile's reference
+# latencies and the GPGPU-Sim latency knobs that would match Vortex (used by tools/calibrate).
+#   experiments/01-latency/run [--gpu <gpu>] [name]      results/<gpu>/01-latency/<name>/ (default latency-<UTC date>)
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-latency-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" logs; versions "$OUT"
+cp experiments/common/chase-latency bench/ubench/pchase/kernel.cl bench/ubench/pchase/main.cc "$SELF" "$HERE/table.py" "$OUT/env/"
+drun "$IMAGE" cat "/opt/vortex/profiles/$VX_BASE_PROFILE.json" > "$OUT/env/$VX_BASE_PROFILE.json"
+for lvl in l1 l2 dram; do
+  drun --name lat-$GPU-vx-$lvl -e CHASE_APP=pchase -e LEVELS=$lvl -e OUT=$W/raw/vortex "$IMAGE" \
+    /work/experiments/common/chase-latency vortex > "logs/$NAME-vx-$lvl.log" 2>&1 &
+  drun --name lat-$GPU-gs-$lvl -e CHASE_APP=pchase -e LEVELS=$lvl -e OUT=$W/raw/gpgpusim "$IMAGE" \
+    /work/experiments/common/chase-latency gpgpusim "$GS_CFG" > "logs/$NAME-gs-$lvl.log" 2>&1 &
+done
+wait
+python3 "$HERE/table.py" "$OUT" | tee "$OUT/table.md"
+echo "LATENCY-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

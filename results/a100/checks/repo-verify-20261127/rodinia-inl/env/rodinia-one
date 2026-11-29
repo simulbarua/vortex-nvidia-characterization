@@ -1,0 +1,32 @@
+#!/bin/bash
+# One Rodinia run inside the container.
+#   rodinia-one <outdir> <vortex|gpgpusim> <app> <label> "<program options>" [vortex profiling classes]
+# Apps live in /work/bench/rodinia/<app> (bfs, nw, hotspot, gaussian). Vortex runs once per counter
+# class (default "1"; cycles and instructions are the same in each). GPGPU-Sim runs once.
+# Writes <outdir>/raw/<sim>-<app>-<label>[-c<class>]/ and <outdir>/rows/<sim>-<app>-<label>[-c<class>].txt
+# (one row file per Vortex class, so classes of one point can run in parallel containers).
+set -uo pipefail
+OUT=$1; SIM=$2; APP=$3; LABEL=$4; OPTS=$5; CLASSES=${6:-1}
+CFG=${GS_CFG:-/work/gpus/a100/gpgpusim}; LIMIT=${TIME_LIMIT:-3600}
+A=/work/bench/rodinia/$APP
+case $APP in gaussian) SRCS="main.cc clutils.cpp utils.cpp";; *) SRCS="main.cc";; esac
+mkdir -p "$OUT/raw" "$OUT/rows"
+passed() { grep -q -i -E '^passed!?$|PASSED' "$1/sim.log" 2>/dev/null; }
+row=$OUT/rows/$SIM-$APP-$LABEL.txt
+if [ "$SIM" = vortex ]; then
+  for c in $CLASSES; do
+    row=$OUT/rows/$SIM-$APP-$LABEL-c$c.txt
+    d=$OUT/raw/$SIM-$APP-$LABEL-c$c
+    VORTEX_PROFILING=$c RUN_DIR=$d timeout $LIMIT vx-run "$A" "$OPTS" $SRCS > /dev/null 2>&1; rc=$?
+    st=$(passed "$d" && echo PASSED || echo "FAILED(rc=$rc)")
+    echo "class=$c status=$st wall=$(grep 'Elapsed (wall' $d/time.log 2>/dev/null | awk '{print $NF}') $(grep -o 'instrs=[0-9]*, cycles=[0-9]*' $d/sim.log | tail -1)" > "$row"
+    echo "$SIM $APP $LABEL: $(cat "$row")"
+  done
+  exit 0
+else
+  d=$OUT/raw/$SIM-$APP-$LABEL
+  RUN_DIR=$d timeout $LIMIT gs-run "$A" "$CFG" "$OPTS" $SRCS > /dev/null 2>&1; rc=$?
+  st=$(passed "$d" && echo PASSED || echo "FAILED(rc=$rc)")
+  echo "status=$st wall=$(grep 'Elapsed (wall' $d/time.log 2>/dev/null | awk '{print $NF}') launches=$(grep -c '^kernel_name' $d/sim.log) cycles=$(grep -oP 'gpu_tot_sim_cycle = \K\d+' $d/sim.log | tail -1) thread_insn=$(grep -oP 'gpu_tot_sim_insn = \K\d+' $d/sim.log | tail -1)" > "$row"
+fi
+echo "$SIM $APP $LABEL: $(tr '\n' ' ' < "$row")"

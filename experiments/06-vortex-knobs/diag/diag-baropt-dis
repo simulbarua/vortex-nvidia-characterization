@@ -1,0 +1,5 @@
+#!/bin/bash
+# inside the container: disassemble Hotspot built with the diagnostic library
+RUN_DIR=/tmp/h vx-run /work/rodinia/hotspot "-r 32 -c 32 -y 2 -i 2 -b 16" main.cc > /dev/null 2>&1
+/opt/vortex-tools/riscv64-gnu-toolchain/bin/riscv64-unknown-elf-objdump -d $(ls /tmp/pocl_vortex_program_*.elf | head -1) > /work/diag/disasm-hotspot-baropt.txt
+echo "hotspot r32 baropt PASSED=$(grep -c PASSED /tmp/h/sim.log) $(grep -o 'instrs=[0-9]*, cycles=[0-9]*' /tmp/h/sim.log | tail -1)"

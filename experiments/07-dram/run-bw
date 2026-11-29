@@ -1,0 +1,29 @@
+#!/bin/bash
+# DRAM bandwidth of one core on both simulators with the diagnostic triad_n (bench/ubench/stream-diag,
+# 16 elements per work-item, local 256, float), so Vortex's per-work-group cost does not dominate.
+# Per launch = C(R=2) - C(R=1); bytes per launch = 3 arrays x N x 4 B. N = DRAM_ELEMS (gpu.env).
+# Vortex counters: class 5 (L2). Also Vortex with virtual memory off and with 32 LSU lanes.
+#   experiments/07-dram/run-bw [--gpu <gpu>] [name]    results/<gpu>/07-dram/<name>/ (default dram-bw-<UTC date>)
+# Results: 25 Nov 2026, results/a100/07-dram/dram-bw-20261125 (SUMMARY.md).
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-dram-bw-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" logs; versions "$OUT"; cp "$SELF" bench/ubench/stream-diag/kernel.cl bench/ubench/stream-diag/main.cc "$OUT/env/"
+N=$DRAM_ELEMS; NL2=$(( $(echo $STREAM_SIZES | awk '{print $3}') / 4 ))
+# sim | label | docker env | options (without -r)
+JOBS="gs|m16-dram||-k triad_n -m 16 -n $N -l 256
+vx|base-m16-dram||-k triad_n -m 16 -n $N -l 256
+vx|novm-m16-dram|-e PROFILE=$VX_PROFILE_NOVM|-k triad_n -m 16 -n $N -l 256
+vx|lsu32-m16-dram|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|-k triad_n -m 16 -n $N -l 256
+vx|lsu32-m16-l2|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|-k triad_n -m 16 -n $NL2 -l 256"
+export W
+{ while IFS='|' read -r s l e o; do for r in 1 2; do echo "$s|$l|$e|$o|$r"; done; done <<< "$JOBS"; } | tr '\n' '\0' |
+xargs -P "${PAR:-4}" -0 -n 1 bash -c '
+  IFS="|" read -r s l e o r <<< "$1"
+  d=$W/raw/$s-$l-r$r
+  if [ $s = vx ]; then
+    drun --name db-$GPU-$s-$l-r$r -e VORTEX_PROFILING=5 $e $IMAGE bash -c "RUN_DIR=$d vx-run /work/bench/ubench/stream-diag \"$o -r $r\"" > /dev/null 2>&1
+  else
+    drun --name db-$GPU-$s-$l-r$r $IMAGE bash -c "RUN_DIR=$d gs-run /work/bench/ubench/stream-diag \$GS_CFG \"$o -r $r\"" > /dev/null 2>&1
+  fi
+  echo "$s-$l-r$r passed=$(grep -c PASSED ${d#/work/}/sim.log 2>/dev/null) $(date -u +%T)"' _ | tee "logs/$NAME.log"
+echo "DRAM-BW-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+#
+# vnc-env:profile-test-cta64 = vnc-env:profile-test with GPGPU-Sim rebuilt so an SM can hold
+# 64 CTAs (patch 0002), to match Vortex's one work-group per warp slot. Built on top of the
+# existing image so vnc-env:profile-test (used for the 20-22 Nov 2026 results) stays as it was.
+#   ./build-cta64.sh
+FROM vnc-env:profile-test
+USER dev
+COPY --chown=dev:dev env/patches/gpgpu-sim/0002-max-cta-per-shader-64.patch /tmp/gpgpu-sim-patches/
+RUN set -eux; cd /opt/gpgpu-sim; \
+    patch -p1 < /tmp/gpgpu-sim-patches/0002-max-cta-per-shader-64.patch; \
+    grep -n "define MAX_CTA_PER_SHADER 64" src/abstract_hardware_model.h; \
+    bash -c 'source setup_environment release >/dev/null && make -j"$(nproc)" >/tmp/gpgpusim-build-cta64.log 2>&1 || { tail -40 /tmp/gpgpusim-build-cta64.log; exit 1; }'; \
+    # make rebuilds the OpenCL wrapper and library: put back the links the base image sets up
+    W=build/$GPGPUSIM_CONFIG/libopencl/bin/nvopencl_wrapper; \
+    if [ ! -L $W ]; then mv -f $W $W.nvidia; ln -s /opt/vnc/bin/ocl2ptx $W; fi; ls -l $W; test -L $W; \
+    L=lib/$GPGPUSIM_CONFIG; SON=$(objdump -p $L/libOpenCL.so | awk '/SONAME/{print $2}'); \
+    ln -sf libOpenCL.so $L/$SON; ls -l $L
+WORKDIR /work
+CMD ["bash"]

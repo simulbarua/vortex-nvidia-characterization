@@ -1,0 +1,35 @@
+#!/bin/bash
+# Vortex bandwidth-limit tests, one setting changed per job, 1 MiB per array, core counters
+# (VORTEX_PROFILING=1). Each job runs R=1 and R=4; per launch = (R4 - R1)/3.
+# GPGPU-Sim reference jobs for the diagnostic triad_n use its per-kernel gpu_sim_cycle.
+#   ubench/limit-tests <outdir-name>
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+OUT=results/$1; mkdir -p $OUT/raw; I=vnc-env:profile-test
+N=262144
+echo "date_utc $(date -u +%FT%TZ) image $(docker image inspect $I --format '{{.Id}}')" >> $OUT/RUNINFO
+cp vortex-profiles/a100_ocl_novm.json ubench/limit-tests $OUT/ 2>/dev/null
+# label | docker env | app | program options
+JOBS=$(cat <<J
+novm-triad|-e PROFILE=a100_ocl_novm|stream|-k triad -n $N -l 256
+lsu32-triad|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32|stream|-k triad -n $N -l 256
+dc16-triad|-e CONFIGS=-DVX_CFG_DCACHE_NUM_BANKS=16|stream|-k triad -n $N -l 256
+items4-triad_n||stream-diag|-k triad_n -m 4 -n $N -l 256
+items16-triad_n||stream-diag|-k triad_n -m 16 -n $N -l 256
+J
+)
+vx() {  # label env app opts r
+  docker run --rm -v $PWD:/work -v $PWD/vortex-profiles/a100_ocl_novm.json:/opt/vortex/profiles/a100_ocl_novm.json:ro \
+    -e VORTEX_PROFILING=1 $2 $I bash -c "RUN_DIR=/work/$OUT/raw/vx-$1-r$5 vx-run /work/ubench/$3 \"$4 -r $5\"" > /dev/null 2>&1
+  echo "vx-$1-r$5 $(grep -c PASSED $OUT/raw/vx-$1-r$5/sim.log 2>/dev/null)"
+}
+export -f vx; export OUT I
+{
+  while IFS='|' read -r l e a o; do for r in 1 4; do echo "vx|$l|$e|$a|$o|$r"; done; done <<< "$JOBS"
+  for r in 1 2; do echo "gs|items16-triad_n|||-k triad_n -m 16 -n $N -l 256|$r"; done
+} | xargs -P 4 -I{} bash -c '
+  IFS="|" read -r sim l e a o r <<< "{}"
+  if [ $sim = vx ]; then vx "$l" "$e" "$a" "$o" "$r"
+  else docker run --rm -v $PWD:/work $I bash -c "RUN_DIR=/work/$OUT/raw/gs-$l-r$r gs-run /work/ubench/stream-diag /work/configs/A100_VX1C \"$o -r $r\"" > /dev/null 2>&1
+       echo "gs-$l-r$r $(grep -c PASSED $OUT/raw/gs-$l-r$r/sim.log 2>/dev/null)"; fi'
+echo "LIMIT-TESTS-DONE $(date -u +%FT%TZ)" >> $OUT/RUNINFO

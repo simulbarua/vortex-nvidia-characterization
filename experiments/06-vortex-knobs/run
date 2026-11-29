@@ -1,0 +1,35 @@
+#!/bin/bash
+# Vortex one-setting tests on Rodinia points: each job changes one setting of the GPU's Vortex profile
+# and runs one point (VORTEX_PROFILING classes, default 1).
+#   experiments/06-vortex-knobs/run [--gpu <gpu>] [name] [classes]   results/<gpu>/06-vortex-knobs/<name>/ (default vx-knobs-<UTC date>)
+# Env: POINTS (lines "app|label|options"), PAR (4), VX_LIB=<POCL library> (e.g. the inlined barrier).
+# The "nostkil" setting needs the overlay <profile>_nostkil.json (a100 only); it is skipped otherwise.
+# Results: 24 Nov 2026, results/a100/06-vortex-knobs/rodinia-followup-20261124 (FINDINGS.md). The one-off diagnostics
+# of that follow-up (barrier library, wide core) are kept as run in diag/.
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-vx-knobs-$(date -u +%Y%m%d)}; CL=${2:-1}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"; cp experiments/common/rodinia-one "$SELF" "$OUT/env/"
+LIBM=""; [ -n "${VX_LIB:-}" ] && LIBM="-v $REPO/$VX_LIB:$POCL_LIB:ro" && echo "vortex library  $VX_LIB" >> "$OUT/env/VERSIONS"
+# setting | one container variable (VAR=value; passed as a single "docker -e" argument)
+KNOBS="base|
+lsu32|CONFIGS=-DVX_CFG_NUM_LSU_LANES=32
+dc16|CONFIGS=-DVX_CFG_DCACHE_NUM_BANKS=16
+lmem32|CONFIGS=-DVX_CFG_LMEM_NUM_BANKS=32
+sfu4|CONFIGS=-DVX_CFG_NUM_SFU_BLOCKS=4
+alu32|CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32
+novm|PROFILE=$VX_PROFILE_NOVM"
+[ -f "$GDIR/vortex/${VX_PROFILE}_nostkil.json" ] && KNOBS+=$'\n'"nostkil|PROFILE=${VX_PROFILE}_nostkil"
+POINTS=${POINTS:-"hotspot|r256-i4|-r 256 -c 256 -y 2 -i 4 -b 16
+nw|n512|-n 512 -p 10"}
+jobs=$OUT/env/jobs.txt; : > "$jobs"
+while IFS='|' read -r app label opts; do
+  while IFS='|' read -r k e; do echo "$k|$e|$app|$label|$opts" >> "$jobs"; done <<< "$KNOBS"
+done <<< "$POINTS"
+export W CL LIBM
+# one job line per bash call (xargs -0 -n 1: no -I, whose 255-byte limit breaks BSD xargs on macOS)
+tr '\n' '\0' < "$jobs" | xargs -0 -P "${PAR:-4}" -n 1 bash -c '
+  IFS="|" read -r k e app label opts <<< "$1"
+  E=(); [ -n "$e" ] && E=(-e "$e")
+  drun --name kn-$GPU-$k-$app $LIBM "${E[@]}" $IMAGE /work/experiments/common/rodinia-one $W vortex $app $label-$k "$opts" "$CL"' _ \
+  >> "logs/$NAME.log" 2>&1
+echo "VX-KNOBS-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

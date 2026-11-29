@@ -1,0 +1,19 @@
+#!/bin/bash
+# Vortex perf-counter runs of the BabelStream kernels, one VORTEX_PROFILING class per job
+# (1 core, 4 dcache, 5 l2, 7 memory). Per-launch counts: perf-table.py <outdir> [hi].
+#   experiments/03-vortex-limits/run-perf [--gpu <gpu>] [name] [kernels] [sizes] [repeats] [classes]
+# Defaults: copy triad, L2-sized arrays (3rd STREAM_SIZES value), repeats "1 4", classes "1 4 5 7".
+# Extra Vortex settings: CONFIGS env. Results: 22 Nov 2026, results/a100/03-vortex-limits/vxperf-20261122.
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-vxperf-$(date -u +%Y%m%d)}; KS=${2:-"copy triad"}; SZ=${3:-$(echo $STREAM_SIZES | awk '{print $3}')}
+RS=${4:-"1 4"}; CL=${5:-"1 4 5 7"}
+OUT=$RES/$NAME; W=/work/$OUT; mkdir -p "$OUT/raw" logs; versions "$OUT"; cp "$SELF" "$HERE/perf-table.py" "$OUT/env/"
+echo "CONFIGS='${CONFIGS:-}'" >> "$OUT/env/VERSIONS"
+export W CONFIGS=${CONFIGS:-}
+for k in $KS; do for s in $SZ; do for r in $RS; do for c in $CL; do echo "$k $s $r $c"; done; done; done; done |
+xargs -P "${PAR:-4}" -L 1 bash -c '
+  k=$0 s=$1 r=$2 c=$3; d=raw/$k-$s-r$r-c$c
+  drun --name perf-$GPU-$k-$s-r$r-c$c -e VORTEX_PROFILING=$c -e CONFIGS="$CONFIGS" $IMAGE \
+    bash -c "RUN_DIR=$W/$d vx-run /work/bench/ubench/stream \"-k $k -n $((s/4)) -r $r -l 256\"" > /dev/null 2>&1
+  echo "$d $(grep -c PASSED ${W#/work/}/$d/sim.log 2>/dev/null)"' | tee "logs/$NAME.log"
+echo "PERF-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

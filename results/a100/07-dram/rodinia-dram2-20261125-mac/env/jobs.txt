@@ -1,0 +1,4 @@
+mac-vx-hotspot-shp||/work/ubench/rodinia-one /work/results/rodinia-dram2-20261125-mac vortex hotspot r2048-i4-shp "-r 2048 -c 2048 -y 2 -i 4 -b 16" 1
+mac-bs-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-bs-triad-n8M-c7-r2 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 2"'
+mac-bs-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-bs-triad-n8M-c7-r1 vx-run /work/ubench/stream "-k triad -n 8388608 -l 256 -r 1"'
+mac-sd-novm-r1|-v <mac-test-dir>/vortex-profiles/a100_ocl_novm.json:/opt/vortex/profiles/a100_ocl_novm.json:ro -e PROFILE=a100_ocl_novm -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-novm-m16-n8M-c7-r1 vx-run /work/ubench/stream-diag "-k triad_n -m 16 -n 8388608 -l 256 -r 1"'

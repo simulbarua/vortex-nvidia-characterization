@@ -1,0 +1,26 @@
+#!/bin/bash
+# Calibrate GPGPU-Sim's latency knobs for one GPU against Vortex (pointer chase on both simulators).
+#   tools/calibrate [<gpu>] [--apply]
+# Runs experiments/01-latency (results/<gpu>/01-latency/calibrate-<UTC date-time>/) and prints the knobs that
+# would make GPGPU-Sim's L1/L2/DRAM latencies match Vortex's. With --apply it writes them into
+# gpus/<gpu>/gpu.env and regenerates the matched config; run it again to check (usually one pass).
+# Vortex's own profiles are calibrated to the GPU's published latencies (the profile's "reference").
+set -euo pipefail
+cd "$(dirname "$0")/.."
+GPU=${1:-a100}; APPLY=${2:-}
+NAME=calibrate-$(date -u +%Y%m%d-%H%M)
+GPU=$GPU experiments/01-latency/run "$NAME"
+T=results/$GPU/01-latency/$NAME/table.md
+line=$(grep -o 'GS_L1_LATENCY=[0-9-]* GS_L2_ROP_LATENCY=[0-9-]* GS_DRAM_LATENCY=[0-9-]*' "$T" || true)
+[ -n "$line" ] || { echo "calibrate: no suggestion (see $T)"; exit 1; }
+if [ "$APPLY" = --apply ]; then
+  # change gpu.env and the generated config together, or not at all
+  G=gpus/$GPU; B=$(mktemp -d); cp "$G/gpu.env" "$B/"; cp -R "$G/gpgpusim" "$B/"
+  restore() { cp "$B/gpu.env" "$G/"; rm -rf "$G/gpgpusim"; cp -R "$B/gpgpusim" "$G/"; echo "calibrate: failed, $G restored" >&2; }
+  for kv in $line; do k=${kv%%=*}; v=${kv#*=}; sed -i.bak -E "s/^$k=[0-9-]+/$k=$v/" "$G/gpu.env"; done
+  rm -f "$G/gpu.env.bak"
+  tools/make-matched-config "$GPU" || { restore; rm -rf "$B"; exit 1; }
+  rm -rf "$B"
+  echo "calibrate: applied $line; rerun tools/calibrate $GPU to check"
+  echo "calibrate: results made before this change used the old knobs (see git diff $G)"
+fi

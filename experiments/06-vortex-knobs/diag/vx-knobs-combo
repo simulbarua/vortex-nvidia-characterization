@@ -1,0 +1,7 @@
+cd ~/projects/vnc-profile-test
+O=/work/results/vx-knobs-20261124
+run() { docker run --rm --name kn-$1-$2 -e "CONFIGS=$3" -v $PWD:/work vnc-env:profile-test-cta64 /work/ubench/rodinia-one $O vortex $2 $4-$1 "$5" 1; }
+run lsu32sfu4 hotspot "-DVX_CFG_NUM_LSU_LANES=32 -DVX_CFG_NUM_SFU_BLOCKS=4" r256-i4 "-r 256 -c 256 -y 2 -i 4 -b 16" &
+run wide hotspot "-DVX_CFG_NUM_LSU_LANES=32 -DVX_CFG_NUM_SFU_BLOCKS=4 -DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32" r256-i4 "-r 256 -c 256 -y 2 -i 4 -b 16" &
+wait
+echo COMBO-DONE

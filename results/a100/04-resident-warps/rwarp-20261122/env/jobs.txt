@@ -1,0 +1,82 @@
+vortex A-l256-g1 -g 1 -l 256 -p 131
+vortex A-l256-g2 -g 2 -l 256 -p 131
+vortex A-l256-g3 -g 3 -l 256 -p 131
+vortex A-l256-g4 -g 4 -l 256 -p 131
+vortex A-l256-g5 -g 5 -l 256 -p 131
+vortex A-l256-g6 -g 6 -l 256 -p 131
+vortex A-l256-g7 -g 7 -l 256 -p 131
+vortex A-l256-g8 -g 8 -l 256 -p 131
+vortex A-l256-g9 -g 9 -l 256 -p 131
+vortex A-l256-g10 -g 10 -l 256 -p 131
+vortex A-l256-g11 -g 11 -l 256 -p 131
+vortex A-l256-g12 -g 12 -l 256 -p 131
+vortex A-l256-g13 -g 13 -l 256 -p 131
+vortex A-l256-g14 -g 14 -l 256 -p 131
+vortex A-l256-g15 -g 15 -l 256 -p 131
+vortex A-l256-g16 -g 16 -l 256 -p 131
+vortex A-l256-g17 -g 17 -l 256 -p 131
+vortex A-l256-g18 -g 18 -l 256 -p 131
+vortex A-l256-g19 -g 19 -l 256 -p 131
+vortex A-l256-g20 -g 20 -l 256 -p 131
+vortex A-l256-g21 -g 21 -l 256 -p 131
+vortex A-l256-g22 -g 22 -l 256 -p 131
+vortex A-l256-g23 -g 23 -l 256 -p 131
+vortex A-l256-g24 -g 24 -l 256 -p 131
+vortex B-l32-g192 -g 192 -l 32 -p 131
+vortex B-l64-g96 -g 96 -l 64 -p 131
+vortex B-l128-g48 -g 48 -l 128 -p 131
+vortex B-l512-g12 -g 12 -l 512 -p 131
+vortex B-l1024-g6 -g 6 -l 1024 -p 131
+vortex B-l32-g192-bar -g 192 -l 32 -b -p 131
+vortex B-l64-g96-bar -g 96 -l 64 -b -p 131
+vortex B-l128-g48-bar -g 48 -l 128 -b -p 131
+vortex B-l256-g24-bar -g 24 -l 256 -b -p 131
+vortex B-l512-g12-bar -g 12 -l 512 -b -p 131
+vortex B-l1024-g6-bar -g 6 -l 1024 -b -p 131
+vortex C-l256-g24-m16k -g 24 -l 256 -m 16384 -p 131
+vortex C-l256-g24-m22k -g 24 -l 256 -m 22528 -p 131
+vortex C-l256-g24-m24k -g 24 -l 256 -m 24576 -p 131
+vortex C-l256-g24-m32k -g 24 -l 256 -m 32768 -p 131
+vortex C-l256-g24-m40k -g 24 -l 256 -m 40960 -p 131
+vortex C-l256-g24-m48k -g 24 -l 256 -m 49152 -p 131
+gpgpusim A-l256-g1 -g 1 -l 256 -p 131
+gpgpusim A-l256-g2 -g 2 -l 256 -p 131
+gpgpusim A-l256-g3 -g 3 -l 256 -p 131
+gpgpusim A-l256-g4 -g 4 -l 256 -p 131
+gpgpusim A-l256-g5 -g 5 -l 256 -p 131
+gpgpusim A-l256-g6 -g 6 -l 256 -p 131
+gpgpusim A-l256-g7 -g 7 -l 256 -p 131
+gpgpusim A-l256-g8 -g 8 -l 256 -p 131
+gpgpusim A-l256-g9 -g 9 -l 256 -p 131
+gpgpusim A-l256-g10 -g 10 -l 256 -p 131
+gpgpusim A-l256-g11 -g 11 -l 256 -p 131
+gpgpusim A-l256-g12 -g 12 -l 256 -p 131
+gpgpusim A-l256-g13 -g 13 -l 256 -p 131
+gpgpusim A-l256-g14 -g 14 -l 256 -p 131
+gpgpusim A-l256-g15 -g 15 -l 256 -p 131
+gpgpusim A-l256-g16 -g 16 -l 256 -p 131
+gpgpusim A-l256-g17 -g 17 -l 256 -p 131
+gpgpusim A-l256-g18 -g 18 -l 256 -p 131
+gpgpusim A-l256-g19 -g 19 -l 256 -p 131
+gpgpusim A-l256-g20 -g 20 -l 256 -p 131
+gpgpusim A-l256-g21 -g 21 -l 256 -p 131
+gpgpusim A-l256-g22 -g 22 -l 256 -p 131
+gpgpusim A-l256-g23 -g 23 -l 256 -p 131
+gpgpusim A-l256-g24 -g 24 -l 256 -p 131
+gpgpusim B-l32-g192 -g 192 -l 32 -p 131
+gpgpusim B-l64-g96 -g 96 -l 64 -p 131
+gpgpusim B-l128-g48 -g 48 -l 128 -p 131
+gpgpusim B-l512-g12 -g 12 -l 512 -p 131
+gpgpusim B-l1024-g6 -g 6 -l 1024 -p 131
+gpgpusim B-l32-g192-bar -g 192 -l 32 -b -p 131
+gpgpusim B-l64-g96-bar -g 96 -l 64 -b -p 131
+gpgpusim B-l128-g48-bar -g 48 -l 128 -b -p 131
+gpgpusim B-l256-g24-bar -g 24 -l 256 -b -p 131
+gpgpusim B-l512-g12-bar -g 12 -l 512 -b -p 131
+gpgpusim B-l1024-g6-bar -g 6 -l 1024 -b -p 131
+gpgpusim C-l256-g24-m16k -g 24 -l 256 -m 16384 -p 131
+gpgpusim C-l256-g24-m22k -g 24 -l 256 -m 22528 -p 131
+gpgpusim C-l256-g24-m24k -g 24 -l 256 -m 24576 -p 131
+gpgpusim C-l256-g24-m32k -g 24 -l 256 -m 32768 -p 131
+gpgpusim C-l256-g24-m40k -g 24 -l 256 -m 40960 -p 131
+gpgpusim C-l256-g24-m48k -g 24 -l 256 -m 49152 -p 131

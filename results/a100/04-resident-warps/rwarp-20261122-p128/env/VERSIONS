@@ -1,0 +1,8 @@
+date_utc        2026-11-22T21:20:27Z
+image           vnc-env:profile-test sha256:2a4f6781ffc792b4959a589d634f8fb01e80ef98d473a916c339b18cce204d91
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d (upstream master) + profiles/a100_ocl.json
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim + clCreateImage stub
+gpgpusim config configs/A100_VX1C
+host            build-server 4 vCPU
+RWARP-SWEEP-DONE 2026-11-22T21:31:08Z
+per_warp        128 (power of two: L1 set conflicts on GPGPU-Sim; superseded by ../rwarp-20261122)

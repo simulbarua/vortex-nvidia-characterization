@@ -1,0 +1,44 @@
+#!/bin/bash
+# Rodinia (BFS, NW, Hotspot, Gaussian; bench/rodinia) on both simulators, L2-resident inputs.
+# Vortex runs once per counter class (VORTEX_PROFILING 1 core, 4 dcache, 5 l2, 7 mem/lmem), each in its own
+# container; GPGPU-Sim once per point. Jobs longest first.
+#   experiments/05-rodinia/run [--gpu <gpu>] [name]     results/<gpu>/<name>/ (default rodinia-<UTC date>)
+#   python3 experiments/05-rodinia/table.py results/<gpu>/<name>     -> results.csv and a summary
+# Env: CLASSES (default "1 4 5 7"), SIMS (default "vortex gpgpusim"), PAR (4), POINTS (lines "app label options"),
+#   VX_LIB=<POCL library> for the Vortex runs (e.g. bench/libs/kernel-riscv64-barrier-opt2.bc: inlined barrier).
+# Results: results/a100/rodinia-baseline-20261123 (shipped library), rodinia-baropt-20261125 (VX_LIB, Vortex only;
+#   compare.py makes the three-way table).
+source "$(dirname "$0")/../common/env.sh"
+SIMS=${SIMS:-vortex gpgpusim}; CLASSES=${CLASSES:-1 4 5 7}; VX_LIB=${VX_LIB:-}
+NAME=${1:-rodinia-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"
+cp experiments/common/rodinia-one "$SELF" "$HERE/table.py" "$OUT/env/"
+tar -C bench/rodinia --exclude='*.txt' -czf "$OUT/env/rodinia-src.tar.gz" .
+cp bench/rodinia/bfs/graphgen.py "$OUT/env/"
+(cd bench/rodinia/bfs && shasum -a 256 graph4096.txt graph65536.txt) > "$OUT/env/graphs.sha256"
+LIBM=""; [ -n "$VX_LIB" ] && LIBM="-v $REPO/$VX_LIB:$POCL_LIB:ro" && cp "$VX_LIB" "$OUT/env/"
+{ echo "vortex classes  $CLASSES"
+  echo "vortex library  ${VX_LIB:-as shipped in the image}${VX_LIB:+ sha256 $(shasum -a 256 "$VX_LIB" | cut -c1-16)}"; } >> "$OUT/env/VERSIONS"
+G=/work/bench/rodinia/bfs
+POINTS=${POINTS:-"nw n2048 -n 2048 -p 10
+hotspot r512-i4 -r 512 -c 512 -y 2 -i 4 -b 16
+bfs g65536 $G/graph65536.txt
+nw n1024 -n 1024 -p 10
+gaussian s128 -q -s 128
+hotspot r256-i4 -r 256 -c 256 -y 2 -i 4 -b 16
+nw n512 -n 512 -p 10
+gaussian s64 -q -s 64
+bfs g4096 $G/graph4096.txt"}
+jobs=$OUT/env/jobs.txt; : > "$jobs"
+while read -r app label opts; do
+  for sim in $SIMS; do
+    if [ "$sim" = vortex ]; then for c in $CLASSES; do echo "vortex $app $label $c $opts" >> "$jobs"; done
+    else echo "gpgpusim $app $label - $opts" >> "$jobs"; fi
+  done
+done <<< "$POINTS"
+export W LIBM
+xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; app=$1; label=$2; c=$3; shift 3
+  n=rb-$GPU-$sim-$app-$label; [ "$c" = - ] || n=$n-c$c
+  m=; [ "$sim" = vortex ] && m=$LIBM
+  drun --name $n $m $IMAGE /work/experiments/common/rodinia-one $W $sim $app $label "$*" $c' < "$jobs" >> "logs/$NAME.log" 2>&1
+echo "RODINIA-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

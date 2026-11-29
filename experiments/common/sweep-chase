@@ -1,0 +1,37 @@
+#!/bin/bash
+# Pointer-chase latencies for one sweep setting (checks what a latency knob actually changes).
+# Same method as ubench/chase-latency with CHASE_APP=pchase L2WARM=0 (21 Nov calibration):
+#   L1 hit: 64 KB chain, 1 warm pass   L2 hit: 4 MB chain (setup pass warms it)   DRAM: 128 KB cold chain
+#   latency = (cycles(512 loads) - cycles(256 loads)) / 256
+#   sweep-chase <outdir> <vortex|gpgpusim> <id> [levels, default "l1 l2 dram"]
+# Settings as in sweep-one (VXCFG/PROFILE or GS_CFG). Writes <outdir>/rows/<id>.txt.
+set -uo pipefail
+[ -n "${GPU:-}" ] && source /work/gpus/$GPU/gpu.env   # CHASE_L1/L2/DRAM footprints
+OUT=$1; SIM=$2; ID=$3; LEVELS=${4:-l1 l2 dram}
+APP=/work/bench/ubench/pchase; N=256; CFG=${GS_CFG:-/work/gpus/a100/gpgpusim}
+mkdir -p "$OUT/raw/$ID" "$OUT/rows"; row=$OUT/rows/$ID.txt
+if [ "$SIM" = vortex ]; then
+  CONFIGS=$(echo "${VXCFG:-}" | tr ',' '\n' | sed '/^$/d; s/^/-DVX_CFG_/' | tr '\n' ' '); export CONFIGS
+fi
+cycles() {
+  if [ "$SIM" = vortex ]; then grep -o "cycles=[0-9]*" "$1/sim.log" | tail -1 | cut -d= -f2
+  else grep -E "^gpu_sim_cycle = " "$1/sim.log" | tail -1 | awk '{print $3}'; fi
+}
+run() {
+  local dir=$OUT/raw/$ID/$1
+  if [ "$SIM" = vortex ]; then RUN_DIR=$dir vx-run "$APP" "$2" > /dev/null 2>&1
+  else RUN_DIR=$dir gs-run "$APP" "$CFG" "$2" > /dev/null 2>&1; rm -f "$dir/pchase"; fi
+  grep -q "PASSED" "$dir/sim.log" 2>/dev/null || { echo NA; return; }
+  local c; c=$(cycles "$dir"); [[ "$c" =~ ^[0-9]+$ ]] && echo "$c" || echo NA
+}
+res=""; ok=1
+for spec in "l1 -b${CHASE_L1:-65536} -w1" "l2 -b${CHASE_L2:-4194304} -w0" "dram -b${CHASE_DRAM:-131072} -w0 -c"; do
+  set -- $spec; lvl=$1; shift; opts="$*"
+  [[ " $LEVELS " == *" $lvl "* ]] || continue
+  c1=$(run "$lvl-$N" "$opts -i$N"); c2=$(run "$lvl-$((2*N))" "$opts -i$((2*N))")
+  lat=$(awk -v a="$c1" -v b="$c2" -v n=$N 'BEGIN{ if (a=="NA"||b=="NA"||b<=a) print "NA"; else printf "%.1f", (b-a)/n }')
+  [ "$lat" = NA ] && ok=0
+  res+=" $lvl=$lat"
+done
+echo "status=$([ $ok = 1 ] && echo PASSED || echo FAILED)$res" > "$row"
+echo "$SIM $ID: $(cat "$row")"

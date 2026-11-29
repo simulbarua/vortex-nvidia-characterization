@@ -1,6 +1,10 @@
 # Build context = repo root. Keep it small: no run outputs, no Vortex git history.
 runs/
 results/
+logs/
+bench/
+experiments/
+docs/
 simulators/vortex/.git
 simulators/vortex/**/.git
 .git

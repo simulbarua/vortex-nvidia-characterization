@@ -1,0 +1,8 @@
+date_utc        2026-11-24T07:52:02Z
+image           vnc-env:profile-test-cta64 sha256:bc6b6d4cfc3de7957d94eaa5fb874404c8514dd64cd910e37e4bbf5bff7c4e5c
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d (upstream master) + profiles/a100_ocl.json
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim (incl. 0002 64 CTAs) + clCreateImage stub
+gpgpusim config configs/A100_VX1C
+vortex classes  1 4 5 7
+host            build-server 4 vCPU
+RODINIA-BASELINE-DONE 2026-11-24T09:32:44Z

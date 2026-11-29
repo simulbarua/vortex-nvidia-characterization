@@ -1,0 +1,41 @@
+# Sensitivity-sweep settings for this GPU (experiments/08-sweep). One setting changed per line from the
+# matched configuration (gpus/a100: Vortex a100_ocl, GPGPU-Sim gpgpusim/gpgpusim.config).
+# setting | applies to (both/vx/gs) | also the DRAM point (D) | Vortex -DVX_CFG_ overrides (NAME=v,...) |
+#   Vortex profile (overlay name, empty = the GPU's profile) | GPGPU-Sim option edits (name=value;...)
+# Vortex settings that change a size pin the latency that the profile derives from it (gen_config: an
+# explicit -D wins over a profile expression). GPGPU-Sim: unified_l1d_size must be a multiple of the dl1
+# size; changing n_mem changes the L2 slice count, so dl2 sets are scaled to keep 40 MB.
+base|both|D|||
+l1lat-m5|both||DCACHE_LATENCY=1||gpgpu_l1_latency=24
+l1lat-p16|both||L1_LINK_LATENCY=8||gpgpu_l1_latency=45
+l2lat-m100|both||L2_LINK_LATENCY=11||gpgpu_l2_rop_latency=66
+l2lat-p100|both||L2_LINK_LATENCY=111||gpgpu_l2_rop_latency=266
+dramlat-p45|both|D|PLATFORM_MEMORY_LATENCY=56||dram_latency=81
+dramlat-p90|both|D|PLATFORM_MEMORY_LATENCY=101||dram_latency=126
+l1-96k|both||DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6||gpgpu_cache:dl1=S:256:128:3,F:T:m:L:L,A:64:64,16:0,32
+l1-384k|both||DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6||gpgpu_cache:dl1=S:256:128:12,F:T:m:L:L,A:64:64,16:0,32;gpgpu_unified_l1d_size=384
+l2-10m|both||L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10||gpgpu_cache:dl2=S:256:128:5,F:B:m:L:X,A:32:4,32:0,32
+l2-4m|both||L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10||gpgpu_cache:dl2=S:256:128:2,F:B:m:L:X,A:32:4,32:0,32
+l1mshr16|both|D|DCACHE_MSHR_SIZE=16||gpgpu_cache:dl1=S:256:128:6,F:T:m:L:L,A:16:64,16:0,32
+l1mshr128|both|D|DCACHE_MSHR_SIZE=128||gpgpu_cache:dl1=S:256:128:6,F:T:m:L:L,A:128:64,16:0,32
+l2mshr8|both|D|L2_MSHR_SIZE=8||gpgpu_cache:dl2=S:256:128:20,F:B:m:L:X,A:8:4,32:0,32
+l2mshr128|both|D|L2_MSHR_SIZE=128||gpgpu_cache:dl2=S:256:128:20,F:B:m:L:X,A:128:4,32:0,32
+warps16|both||NUM_WARPS=16||gpgpu_shader_core_pipeline=512:32
+warps32|both||NUM_WARPS=32||gpgpu_shader_core_pipeline=1024:32
+ch16|both|D|PLATFORM_MEMORY_NUM_BANKS=16||gpgpu_n_mem=16;gpgpu_cache:dl2=S:512:128:20,F:B:m:L:X,A:32:4,32:0,32
+ch8|both|D|PLATFORM_MEMORY_NUM_BANKS=8||gpgpu_n_mem=8;gpgpu_cache:dl2=S:1024:128:20,F:B:m:L:X,A:32:4,32:0,32
+lsu16|vx||NUM_LSU_LANES=16||
+lsu32|vx||NUM_LSU_LANES=32||
+alu8|vx||NUM_ALU_LANES=8,NUM_FPU_LANES=8||
+alu32|vx||NUM_ALU_LANES=32,NUM_FPU_LANES=32||
+sfu4|vx||NUM_SFU_BLOCKS=4||
+iss2|vx||ISSUE_WIDTH=2,FETCH_WIDTH=2||
+iss8|vx||ISSUE_WIDTH=8||
+dc8|vx||DCACHE_NUM_BANKS=8||
+dc16|vx||DCACHE_NUM_BANKS=16||
+lmem32|vx||LMEM_NUM_BANKS=32||
+dtlb64|vx||DTLB_SIZE=64||
+l2tlb2k|vx||L2_TLB_SIZE=2048||
+tlbmshr16|vx||L1_TLB_MSHR_SIZE=16||
+novm|vx|||a100_ocl_novm|
+regs2x|gs||||gpgpu_shader_registers=131072

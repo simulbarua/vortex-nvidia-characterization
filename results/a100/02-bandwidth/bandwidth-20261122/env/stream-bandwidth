@@ -1,0 +1,47 @@
+#!/bin/bash
+# Bandwidth sweep with the BabelStream kernels (ubench/stream) on one simulator.
+#
+#   stream-bandwidth <outdir> vortex
+#   stream-bandwidth <outdir> gpgpusim <config-dir>
+#
+# For each kernel and array size: two processes, R=1 and R=2 launches after the device
+# init; cycles per launch = C(R=2) - C(R=1) (the init, setup and read-back cancel).
+# Sizes are per array (float, BabelStream --float): 1 KiB (one work-group: per-launch overhead), 32 KiB
+# (all arrays fit the 192 KB L1), 1 MiB (L2), 32 MiB (3 arrays = 96 MiB > 40 MB L2: DRAM).
+# Env: KERNELS (default "copy mul add triad"), SIZES (bytes per array), LOCAL (256).
+set -uo pipefail
+OUTDIR=$1; SIM=$2; CFG=${3:-}
+APP=/work/ubench/stream
+KERNELS=${KERNELS:-copy mul add triad}
+SIZES=${SIZES:-1024 32768 1048576 33554432}
+LOCAL=${LOCAL:-256}
+mkdir -p "$OUTDIR/raw"
+CSV=$OUTDIR/results.csv
+[ -f "$CSV" ] || echo "sim,config,kernel,type,array_bytes,elements,local,bytes_per_launch,cycles_r1,cycles_r2,cycles_per_launch,bytes_per_cycle,wall_r1,wall_r2,status" > "$CSV"
+CFGNAME=$([ "$SIM" = vortex ] && echo "${VORTEX_PROFILE:-a100_ocl}" || basename "$CFG")
+
+total_cycles() {   # cumulative device cycles of the whole process
+  if [ "$SIM" = vortex ]; then grep -o "cycles=[0-9]*" "$1/sim.log" | tail -1 | cut -d= -f2
+  else grep -E "^gpu_tot_sim_cycle = " "$1/sim.log" | tail -1 | awk '{print $3}'; fi
+}
+wall() { grep "Elapsed (wall" "$1/time.log" 2>/dev/null | awk '{print $NF}'; }
+
+one() {   # <dir> <opts> -> prints cycles or NA
+  if [ "$SIM" = vortex ]; then RUN_DIR=$1 vx-run "$APP" "$2" > /dev/null 2>&1
+  else RUN_DIR=$1 gs-run "$APP" "$CFG" "$2" > /dev/null 2>&1; fi
+  if grep -q "PASSED" "$1/sim.log"; then total_cycles "$1"; else echo NA; fi
+}
+
+for k in $KERNELS; do
+  for sz in $SIZES; do
+    n=$((sz / 4))
+    case $k in copy|mul) arrays=2;; add|triad) arrays=3;; nstream) arrays=4;; esac
+    bpl=$((arrays * sz))
+    d1=$OUTDIR/raw/$SIM-$CFGNAME-$k-$sz-r1; d2=$OUTDIR/raw/$SIM-$CFGNAME-$k-$sz-r2
+    c1=$(one "$d1" "-k $k -n $n -r 1 -l $LOCAL"); c2=$(one "$d2" "-k $k -n $n -r 2 -l $LOCAL")
+    if [ "$c1" = NA ] || [ "$c2" = NA ]; then status=FAILED; cpl=NA; bpc=NA
+    else status=ok; cpl=$((c2 - c1)); bpc=$(awk -v b=$bpl -v c=$cpl 'BEGIN{ if (c>0) printf "%.2f", b/c; else print "NA" }'); fi
+    line="$SIM,$CFGNAME,$k,float,$sz,$n,$LOCAL,$bpl,$c1,$c2,$cpl,$bpc,$(wall "$d1"),$(wall "$d2"),$status"
+    echo "$line" >> "$CSV"; echo "$line"
+  done
+done

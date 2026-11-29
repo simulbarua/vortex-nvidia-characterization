@@ -1,0 +1,18 @@
+#!/bin/bash
+# Vortex perf-counter runs of the BabelStream kernels (host side; 4 containers at a time).
+#   ubench/vx-perf-sweep <outdir-name> [kernels] [sizes] [repeats] [classes]
+# Each job: one process, one VORTEX_PROFILING class (1 core, 4 dcache, 5 l2, 7 mem).
+# Per-launch counts = (R=hi minus R=1) / (hi-1). Extra Vortex settings: env CONFIGS.
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+NAME=$1; KS=${2:-"copy triad"}; SZ=${3:-1048576}; RS=${4:-"1 4"}; CL=${5:-"1 4 5 7"}
+OUT=results/$NAME; mkdir -p $OUT/raw
+echo "date_utc $(date -u +%FT%TZ) image $(docker image inspect vnc-env:profile-test --format '{{.Id}}') CONFIGS='${CONFIGS:-}'" >> $OUT/RUNINFO
+jobs=""
+for k in $KS; do for s in $SZ; do for r in $RS; do for c in $CL; do jobs+="$k $s $r $c"$'\n'; done; done; done; done
+printf "%s" "$jobs" | xargs -P 4 -L 1 bash -c '
+  k=$0 s=$1 r=$2 c=$3; d=raw/$k-$s-r$r-c$c
+  docker run --rm -v $PWD:/work -e VORTEX_PROFILING=$c -e CONFIGS="'"${CONFIGS:-}"'" vnc-env:profile-test \
+    bash -c "RUN_DIR=/work/'$OUT'/$d vx-run /work/ubench/stream \"-k $k -n $((s/4)) -r $r -l 256\"" > /dev/null 2>&1
+  echo "$d $(grep -c PASSED '$OUT'/$d/sim.log)"'
+echo "PERF-SWEEP-DONE $(date -u +%FT%TZ)" >> $OUT/RUNINFO

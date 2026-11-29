@@ -1,0 +1,1 @@
+status=PASSED wall=5:45.55 instrs=2079264 cycles=3958035

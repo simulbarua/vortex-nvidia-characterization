@@ -1,0 +1,421 @@
+60|vx-triadn-32m-r2-base|vortex|run||a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-l2mshr8|vortex|run|L2_MSHR_SIZE=8|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-l2mshr128|vortex|run|L2_MSHR_SIZE=128|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+40|vx-triadn-32m-base|vortex|run||a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-l2mshr8|vortex|run|L2_MSHR_SIZE=8|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-l2mshr128|vortex|run|L2_MSHR_SIZE=128|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+25|gs-chase-base|gpgpusim|chase|||/work/configs/A100_VX1C|||
+25|gs-chase-l1lat-m5|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|||
+25|gs-chase-l1lat-p16|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|||
+25|gs-chase-l2lat-m100|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|||
+25|gs-chase-l2lat-p100|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|||
+25|gs-chase-dramlat-p45|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|||
+25|gs-chase-dramlat-p90|gpgpusim|chase|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|||
+13|gs-nw-n1024-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-base|vortex|run||||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-warps16|vortex|run|NUM_WARPS=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-warps32|vortex|run|NUM_WARPS=32|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-iss8|vortex|run|ISSUE_WIDTH=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-novm|vortex|run||a100_ocl_novm||/work/rodinia/nw|-n 1024 -p 10|main.cc
+6|vx-chase-base|vortex|chase||||||
+6|vx-chase-l1lat-m5|vortex|chase|DCACHE_LATENCY=1|||||
+6|vx-chase-l1lat-p16|vortex|chase|L1_LINK_LATENCY=8|||||
+6|vx-chase-l2lat-m100|vortex|chase|L2_LINK_LATENCY=11|||||
+6|vx-chase-l2lat-p100|vortex|chase|L2_LINK_LATENCY=111|||||
+6|vx-chase-dramlat-p45|vortex|chase|PLATFORM_MEMORY_LATENCY=56|||||
+6|vx-chase-dramlat-p90|vortex|chase|PLATFORM_MEMORY_LATENCY=101|||||
+5|vx-bfs-g65536-base|vortex|run||||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-warps16|vortex|run|NUM_WARPS=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-warps32|vortex|run|NUM_WARPS=32|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-iss8|vortex|run|ISSUE_WIDTH=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-novm|vortex|run||a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+3|vx-hotspot-r256-base|vortex|run||||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-warps16|vortex|run|NUM_WARPS=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-warps32|vortex|run|NUM_WARPS=32|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-iss8|vortex|run|ISSUE_WIDTH=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-novm|vortex|run||a100_ocl_novm||/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|gs-hotspot-r256-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-base|vortex|run||||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-base|vortex|run||||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-warps16|vortex|run|NUM_WARPS=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-warps16|vortex|run|NUM_WARPS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-warps32|vortex|run|NUM_WARPS=32|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-warps32|vortex|run|NUM_WARPS=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-iss8|vortex|run|ISSUE_WIDTH=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-iss8|vortex|run|ISSUE_WIDTH=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-dtlb64|vortex|run|DTLB_SIZE=64|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-novm|vortex|run||a100_ocl_novm||/work/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-novm|vortex|run||a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|gs-nw-n512-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-triad-1m-r2-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+1|vx-gaussian-s64-base|vortex|run||||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-base|vortex|run||||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-base|gpgpusim|run|||/work/configs/A100_VX1C|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1lat-m5|vortex|run|DCACHE_LATENCY=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1lat-m5|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-m5|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1lat-p16|vortex|run|L1_LINK_LATENCY=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1lat-p16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1lat-p16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2lat-m100|vortex|run|L2_LINK_LATENCY=11|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2lat-m100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-m100|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2lat-p100|vortex|run|L2_LINK_LATENCY=111|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2lat-p100|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2lat-p100|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-dramlat-p45|vortex|run|PLATFORM_MEMORY_LATENCY=56|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-dramlat-p45|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p45|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-dramlat-p90|vortex|run|PLATFORM_MEMORY_LATENCY=101|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-dramlat-p90|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/dramlat-p90|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1-96k|vortex|run|DCACHE_SIZE=98304,DCACHE_NUM_WAYS=3,DCACHE_LATENCY=6|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1-96k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-96k|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1-384k|vortex|run|DCACHE_SIZE=393216,DCACHE_NUM_WAYS=12,DCACHE_LATENCY=6|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1-384k|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1-384k|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2-10m|vortex|run|L2_SIZE=10485760,L2_NUM_WAYS=5,L2_LATENCY=10|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2-10m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-10m|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2-4m|vortex|run|L2_SIZE=4194304,L2_NUM_WAYS=2,L2_LATENCY=10|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2-4m|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2-4m|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1mshr16|vortex|run|DCACHE_MSHR_SIZE=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1mshr16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l1mshr128|vortex|run|DCACHE_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l1mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l1mshr128|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2mshr8|vortex|run|L2_MSHR_SIZE=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2mshr8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr8|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2mshr128|vortex|run|L2_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-l2mshr128|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/l2mshr128|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-warps16|vortex|run|NUM_WARPS=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-warps16|vortex|run|NUM_WARPS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-warps16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-warps32|vortex|run|NUM_WARPS=32|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-warps32|vortex|run|NUM_WARPS=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-warps32|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/warps32|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-ch16|vortex|run|PLATFORM_MEMORY_NUM_BANKS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-ch16|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch16|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-ch8|vortex|run|PLATFORM_MEMORY_NUM_BANKS=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-ch8|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/ch8|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-lsu16|vortex|run|NUM_LSU_LANES=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-lsu32|vortex|run|NUM_LSU_LANES=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-alu8|vortex|run|NUM_ALU_LANES=8,NUM_FPU_LANES=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-alu32|vortex|run|NUM_ALU_LANES=32,NUM_FPU_LANES=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-sfu4|vortex|run|NUM_SFU_BLOCKS=4|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-iss2|vortex|run|ISSUE_WIDTH=2,FETCH_WIDTH=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-iss8|vortex|run|ISSUE_WIDTH=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-iss8|vortex|run|ISSUE_WIDTH=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-dc8|vortex|run|DCACHE_NUM_BANKS=8|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-dc16|vortex|run|DCACHE_NUM_BANKS=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-lmem32|vortex|run|LMEM_NUM_BANKS=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-dtlb64|vortex|run|DTLB_SIZE=64|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-l2tlb2k|vortex|run|L2_TLB_SIZE=2048|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-tlbmshr16|vortex|run|L1_TLB_MSHR_SIZE=16|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-novm|vortex|run||a100_ocl_novm||/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-novm|vortex|run||a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-gaussian-s64-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-triad-1m-r1-regs2x|gpgpusim|run|||/work/results/sweep-20261126-baropt/configs/regs2x|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Work-group and barrier cost on both simulators (ubench/wgcost). Results in results/<name>/.
+#   ubench/wgcost-sweep <name>
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+NAME=$1; OUT=results/$NAME; W=/work/$OUT; I=${IMAGE:-vnc-env:profile-test-cta64}
+mkdir -p $OUT/env $OUT/raw logs
+cp ubench/wgcost/kernel.cl ubench/wgcost/main.cc "$0" $OUT/env/
+echo "date_utc $(date -u +%FT%TZ) image $I $(docker image inspect $I --format '{{.Id}}')" > $OUT/env/VERSIONS
+# label | options
+PTS="l256-g64-n0|-g 64 -l 256 -n 0
+l256-g128-n0|-g 128 -l 256 -n 0
+l256-g64-n8|-g 64 -l 256 -n 8
+l16-g256-n0|-g 256 -l 16 -n 0
+l16-g512-n0|-g 512 -l 16 -n 0
+l16-g256-n8|-g 256 -l 16 -n 8"
+{ while IFS='|' read -r l o; do for s in vortex gpgpusim; do echo "$s|$l|$o"; done; done <<< "$PTS"; } > $OUT/env/jobs.txt
+export OUT W I
+cat $OUT/env/jobs.txt | xargs -P ${PAR:-4} -I{} bash -c '
+  IFS="|" read -r s l o <<< "{}"
+  if [ $s = vortex ]; then c="RUN_DIR=$W/raw/$s-$l VORTEX_PROFILING=1 vx-run /work/ubench/wgcost \"$o\""
+  else c="RUN_DIR=$W/raw/$s-$l gs-run /work/ubench/wgcost /work/configs/A100_VX1C \"$o\""; fi
+  docker run --rm -v $PWD:/work $I bash -c "$c" > /dev/null 2>&1
+  d=$OUT/raw/$s-$l
+  echo "$s $l $(grep -c PASSED $d/sim.log) vx_cycles=$(grep -o "cycles=[0-9]*" $d/sim.log | tail -1) gs_cycles=$(grep -oP "gpu_tot_sim_cycle = \K\d+" $d/sim.log | tail -1)"' > $OUT/summary.txt 2>&1
+echo WGCOST-DONE >> $OUT/summary.txt

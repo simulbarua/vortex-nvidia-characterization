@@ -1,0 +1,32 @@
+# NVIDIA GPUs with a Vortex hardware profile, and the GPGPU-Sim config each one is matched from.
+# Source: simulators/vortex/profiles/ at ccf811e1 (every NVIDIA profile there; mi300a, mi300x and tinygpu are
+# not NVIDIA) and simulators/gpgpu-sim/configs/tested-cfgs/ at 91880c53. Used by tools/new-gpu and tools/gpus.
+#
+# The GPGPU-Sim config is only the starting point: tools/make-matched-config overwrites its sizes, counts,
+# latencies and clocks with the Vortex profile's values. What it keeps from the base is the pipeline model,
+# the cache line formats and the PTX target (-gpgpu_occupancy_sm_number).
+#   same       the base config models the same GPU
+#   same-chip  same chip, another board (clock and memory come from the Vortex profile anyway)
+#   same-arch  no config for this GPU; base from the same architecture
+#   nearest    no config for this architecture; base from the nearest one the toolchain can compile for
+#   no         cannot run in this image (reason in the note)
+#
+# name        | vortex profile | gpgpu-sim config  | match     | note
+a100          | a100           | SM80_A100         | same      | Ampere sm_80; defined, calibrated and run (gpus/a100)
+h100          | h100           | SM90_H100         | same      | Hopper sm_90
+h200          | h200           | SM90_H200         | same      | Hopper sm_90
+v100          | v100           | SM7_GV100         | same-chip | Volta GV100, 80 SMs (GPGPU-Sim's comment says Quadro V100)
+qv100         | qv100          | SM7_QV100         | same      | Volta, Quadro GV100
+titanv        | titanv         | SM7_TITANV        | same      | Volta GV100
+rtx2060       | rtx2060        | SM75_RTX2060      | same      | Turing sm_75
+rtx2060s      | rtx2060s       | SM75_RTX2060_S    | same      | Turing sm_75
+t4            | t4             | SM75_RTX2060      | same-arch | Turing TU104
+titanx        | titanx         | SM6_TITANX        | same      | Pascal GP102
+gtx1080ti     | gtx1080ti      | SM6_TITANX        | same-arch | Pascal GP102
+gtx1080       | gtx1080        | SM6_TITANX        | same-arch | Pascal GP104
+gtx1060       | gtx1060        | SM6_TITANX        | same-arch | Pascal GP106
+p100          | p100           | SM6_TITANX        | same-arch | Pascal GP100 (sm_60; base is GP102)
+gtx980        | gtx980         | SM6_TITANX        | nearest   | Maxwell; GPGPU-Sim has no Maxwell config
+keplertitan   | keplertitan    | SM3_KEPLER_TITAN  | same      | Kepler GK110
+rtx5080       | rtx5080        | SM86_RTX3070      | nearest   | Blackwell sm_120 is beyond CUDA 11.8 and clang 14; base Ampere sm_86
+gtx480        | gtx480         | SM2_GTX480        | no        | Fermi sm_20: CUDA 11.8 ptxas starts at sm_35

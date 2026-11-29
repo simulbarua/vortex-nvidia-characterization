@@ -1,0 +1,1 @@
+class=7 status=PASSED wall=10:51.44 instrs=8315968, cycles=15320919

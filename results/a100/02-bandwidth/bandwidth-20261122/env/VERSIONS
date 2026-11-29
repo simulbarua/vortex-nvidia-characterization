@@ -1,0 +1,8 @@
+date_utc        2026-11-22T07:49:11Z
+image           vnc-env:profile-test sha256:2a4f6781ffc792b4959a589d634f8fb01e80ef98d473a916c339b18cce204d91
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d (upstream master) + profiles/a100_ocl.json
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim + clCreateImage stub
+babelstream     a992a272c31505a3f5c190bc96a668afa54102b7 (kernels only; float; stream_dot left out)
+gpgpusim config /work/configs/A100_VX1C (make_a100_vx.sh 1 29 166 36)
+host            build-server 4 vCPU
+SWEEP-DONE 2026-11-22T11:30:59Z

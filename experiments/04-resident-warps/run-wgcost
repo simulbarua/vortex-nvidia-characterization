@@ -1,0 +1,26 @@
+#!/bin/bash
+# Work-group start and barrier cost on both simulators (bench/ubench/wgcost).
+#   experiments/04-resident-warps/run-wgcost [--gpu <gpu>] [name]   results/<gpu>/04-resident-warps/<name>/ (default wgcost-<UTC date>)
+# VX_LIB=<POCL library> (e.g. bench/libs/kernel-riscv64-barrier-opt2.bc) for the Vortex runs.
+# Results: 24 Nov 2026, results/a100/06-vortex-knobs/rodinia-followup-20261124 (FINDINGS.md, wgcost section).
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-wgcost-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" logs; versions "$OUT"; cp bench/ubench/wgcost/kernel.cl bench/ubench/wgcost/main.cc "$SELF" "$OUT/env/"
+LIBM=""; [ -n "${VX_LIB:-}" ] && LIBM="-v $REPO/$VX_LIB:$POCL_LIB:ro" && echo "vortex library  $VX_LIB" >> "$OUT/env/VERSIONS"
+PTS="l256-g64-n0|-g 64 -l 256 -n 0
+l256-g128-n0|-g 128 -l 256 -n 0
+l256-g64-n8|-g 64 -l 256 -n 8
+l16-g256-n0|-g 256 -l 16 -n 0
+l16-g512-n0|-g 512 -l 16 -n 0
+l16-g256-n8|-g 256 -l 16 -n 8"
+{ while IFS='|' read -r l o; do for s in vortex gpgpusim; do echo "$s|$l|$o"; done; done <<< "$PTS"; } > "$OUT/env/jobs.txt"
+export W LIBM
+tr '\n' '\0' < "$OUT/env/jobs.txt" | xargs -P "${PAR:-4}" -0 -n 1 bash -c '
+  IFS="|" read -r s l o <<< "$1"
+  if [ $s = vortex ]; then m=$LIBM; c="RUN_DIR=$W/raw/$s-$l VORTEX_PROFILING=1 vx-run /work/bench/ubench/wgcost \"$o\""
+  else m=; c="RUN_DIR=$W/raw/$s-$l gs-run /work/bench/ubench/wgcost \$GS_CFG \"$o\""; fi
+  drun --name wg-$GPU-$s-$l $m $IMAGE bash -c "$c" > /dev/null 2>&1
+  d=${W#/work/}/raw/$s-$l
+  echo "$s $l $(grep -c PASSED $d/sim.log) vx_cycles=$(grep -o "cycles=[0-9]*" $d/sim.log | tail -1) gs_cycles=$(sed -n "s/^gpu_tot_sim_cycle = \([0-9]*\).*/\1/p" $d/sim.log | tail -1)"' _ \
+  > "$OUT/summary.txt" 2>&1
+echo "WGCOST-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Rodinia inputs larger than the L2 (DRAM-sized) on both simulators, plus Vortex counter runs of the DRAM
+# streaming kernels (class 4 dcache, 7 memory). One queue, longest first.
+# Vortex variants (label suffix): -shp POCL library as shipped, -inl inlined barrier (bench/libs),
+# -novm virtual memory off (GPGPU-Sim models no address translation). BFS has no barrier: -shp only.
+# DRAM traffic: each Vortex run's ramulator.stats.log, GPGPU-Sim's per-kernel DRAM stats.
+#   experiments/07-dram/run-rodinia [--gpu <gpu>] [name]    results/<gpu>/07-dram/<name>/ (default rodinia-dram-<UTC date>)
+#   python3 experiments/05-rodinia/table.py results/<gpu>/07-dram/<name>
+# Needs bench/rodinia/bfs/graph2M.txt (bench/rodinia/bfs/make-graphs). Env: TIME_LIMIT (s per run,
+# default 108000: GPGPU-Sim BFS 2M took 9 h 20 min), PAR (4), DRY=1 (print the docker commands only).
+# Results: 25-26 Nov 2026, results/a100/07-dram/rodinia-dram-20261125 (SUMMARY.md); this driver merges that
+# run's two queues (rodinia-dram, rodinia-dram2) into one.
+source "$(dirname "$0")/../common/env.sh"
+NAME=${1:-rodinia-dram-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT; LIM=${TIME_LIMIT:-108000}
+[ -n "${DRY:-}" ] || [ -f bench/rodinia/bfs/graph2M.txt ] || bench/rodinia/bfs/make-graphs
+mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"
+cp "$SELF" experiments/common/rodinia-one experiments/05-rodinia/table.py bench/libs/barrier-lib-recipe.txt "$OUT/env/"; libnote "$BARRIER_LIB" "$OUT"
+srctar -C bench/rodinia --exclude='*.txt' --exclude=.DS_Store -czf "$OUT/env/rodinia-src.tar.gz" .
+[ -n "${DRY:-}" ] || (cd bench/rodinia/bfs && shasum -a 256 graph2M.txt) > "$OUT/env/graphs.sha256"
+echo "time limit      $LIM s per run" >> "$OUT/env/VERSIONS"
+NV="-e PROFILE=$VX_PROFILE_NOVM"; R1=/work/experiments/common/rodinia-one; G2M=/work/bench/rodinia/bfs/graph2M.txt
+SD=$W/raw; SDO="-k triad_n -m 16 -n $DRAM_ELEMS -l 256"; HS="-r 2048 -c 2048 -y 2 -i 4 -b 16"
+# one job per line: <container name>|<extra docker args>|<command in the container>   (longest first)
+cat > "$OUT/env/jobs.txt" <<J
+rd-$GPU-gs-bfs||$R1 $W gpgpusim bfs g2M $G2M
+rd-$GPU-vx-hotspot-shp||$R1 $W vortex hotspot r2048-i4-shp "$HS" 1
+rd-$GPU-vx-bfs-shp||$R1 $W vortex bfs g2M-shp $G2M 1
+rd-$GPU-vx-hotspot-inl|$LIBMOUNT|$R1 $W vortex hotspot r2048-i4-inl "$HS" 1
+rd-$GPU-gs-hotspot||$R1 $W gpgpusim hotspot r2048-i4 "$HS"
+rd-$GPU-gs-nw||$R1 $W gpgpusim nw n3072 "-n 3072 -p 10"
+rd-$GPU-vx-bfs-novm|$NV|$R1 $W vortex bfs g2M-novm $G2M 1
+rd-$GPU-vx-nw-shp||$R1 $W vortex nw n3072-shp "-n 3072 -p 10" 1
+rd-$GPU-vx-nw-inl|$LIBMOUNT|$R1 $W vortex nw n3072-inl "-n 3072 -p 10" 1
+rd-$GPU-vx-nw-inl-novm|$NV $LIBMOUNT|$R1 $W vortex nw n3072-inl-novm "-n 3072 -p 10" 1
+rd-$GPU-sd-c4-r2|-e VORTEX_PROFILING=4|bash -c 'RUN_DIR=$SD/vx-base-m16-dram-c4-r2 vx-run /work/bench/ubench/stream-diag "$SDO -r 2"'
+rd-$GPU-sd-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-base-m16-dram-c7-r2 vx-run /work/bench/ubench/stream-diag "$SDO -r 2"'
+rd-$GPU-sd-novm-r2|$NV -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-novm-m16-dram-c7-r2 vx-run /work/bench/ubench/stream-diag "$SDO -r 2"'
+rd-$GPU-bs-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-dram-c7-r2 vx-run /work/bench/ubench/stream "-k triad -n $DRAM_ELEMS -l 256 -r 2"'
+rd-$GPU-sd-c4-r1|-e VORTEX_PROFILING=4|bash -c 'RUN_DIR=$SD/vx-base-m16-dram-c4-r1 vx-run /work/bench/ubench/stream-diag "$SDO -r 1"'
+rd-$GPU-sd-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-base-m16-dram-c7-r1 vx-run /work/bench/ubench/stream-diag "$SDO -r 1"'
+rd-$GPU-sd-novm-r1|$NV -e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-novm-m16-dram-c7-r1 vx-run /work/bench/ubench/stream-diag "$SDO -r 1"'
+rd-$GPU-bs-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=$SD/vx-bs-triad-dram-c7-r1 vx-run /work/bench/ubench/stream "-k triad -n $DRAM_ELEMS -l 256 -r 1"'
+J
+export LIM DRY=${DRY:-}
+tr '\n' '\0' < "$OUT/env/jobs.txt" | xargs -0 -P "${PAR:-4}" -n 1 bash -c '
+  IFS="|" read -r n m c <<< "$1"
+  echo "start $n $(date -u +%T)"
+  eval ${DRY:+echo} drun --name $n -e TIME_LIMIT=$LIM $m $IMAGE $c
+  echo "end $n rc=$? $(date -u +%T)"' _ >> "logs/$NAME.log" 2>&1
+echo "RODINIA-DRAM-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

@@ -1,0 +1,1 @@
+status=PASSED wall=7:39.42 launches=20 instrs=2164818 cycles=4840873

@@ -2,3 +2,14 @@
 env/downloads/
 # Simulation run directories (summaries worth keeping go to results/)
 runs/
+# Run logs of the experiment drivers
+logs/
+# Raw simulator output stays out of git (each result folder keeps SUMMARY, rows, CSV and env/)
+results/**/raw/
+results/**/raw-logs*.tar.gz
+results/**/raw.tar.gz
+# Large generated inputs (bench/rodinia/bfs/make-graphs)
+bench/rodinia/bfs/graph2M.txt
+
+# macOS Finder
+.DS_Store

@@ -1,0 +1,12 @@
+rd-vx-hotspot-shp||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 vortex hotspot r2048-i4-shp "-r 2048 -c 2048 -y 2 -i 4 -b 16" 1
+rd-vx-bfs-shp||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 vortex bfs g2M-shp /work/rodinia/bfs/graph2M.txt 1
+rd-vx-hotspot-inl|-v <server-test-dir>/diag/kernel-riscv64-barrier-opt2.bc:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro|/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 vortex hotspot r2048-i4-inl "-r 2048 -c 2048 -y 2 -i 4 -b 16" 1
+rd-gs-hotspot||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 gpgpusim hotspot r2048-i4 "-r 2048 -c 2048 -y 2 -i 4 -b 16"
+rd-gs-bfs||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 gpgpusim bfs g2M /work/rodinia/bfs/graph2M.txt
+rd-gs-nw||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 gpgpusim nw n3072 "-n 3072 -p 10"
+rd-vx-nw-shp||/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 vortex nw n3072-shp "-n 3072 -p 10" 1
+rd-sd-c4-r2|-e VORTEX_PROFILING=4|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-base-m16-n8M-c4-r2 vx-run /work/ubench/stream-diag "-k triad_n -m 16 -n 8388608 -l 256 -r 2"'
+rd-sd-c7-r2|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-base-m16-n8M-c7-r2 vx-run /work/ubench/stream-diag "-k triad_n -m 16 -n 8388608 -l 256 -r 2"'
+rd-sd-c4-r1|-e VORTEX_PROFILING=4|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-base-m16-n8M-c4-r1 vx-run /work/ubench/stream-diag "-k triad_n -m 16 -n 8388608 -l 256 -r 1"'
+rd-sd-c7-r1|-e VORTEX_PROFILING=7|bash -c 'RUN_DIR=/work/results/dram-bw-20261125/raw/vx-base-m16-n8M-c7-r1 vx-run /work/ubench/stream-diag "-k triad_n -m 16 -n 8388608 -l 256 -r 1"'
+rd-vx-nw-inl|-v <server-test-dir>/diag/kernel-riscv64-barrier-opt2.bc:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro|/work/ubench/rodinia-one /work/results/rodinia-dram-20261125 vortex nw n3072-inl "-n 3072 -p 10" 1

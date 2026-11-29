@@ -1,0 +1,28 @@
+#!/bin/bash
+# Resident-warp test on both simulators (bench/ubench/rwarp: each warp chases its own chain; chase of
+# S=64 vs 128 steps, so time steps up when warps no longer fit). Series:
+#   A  work-group 256 (8 warps), 1..24 work-groups (8..192 warps)
+#   B  work-group 32..1024 with 192 warps launched, without and with a barrier
+#   C  work-group 256, 24 work-groups, __local memory 16..48 KB per work-group
+#   experiments/04-resident-warps/run [--gpu <gpu>] [name]   results/<gpu>/04-resident-warps/<name>/ (default rwarp-<UTC date>)
+# Env: SIMS (default "vortex gpgpusim"), PER_WARP (131, must be odd: see kernel.cl), PAR (4).
+# Results: results/a100/04-resident-warps/rwarp-20261122 (32 CTAs/SM), rwarp-20261123-cta64 (64, current config).
+source "$(dirname "$0")/../common/env.sh"
+SIMS=${SIMS:-vortex gpgpusim}; PW=${PER_WARP:-131}
+NAME=${1:-rwarp-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"
+cp bench/ubench/rwarp/kernel.cl bench/ubench/rwarp/main.cc experiments/common/rwarp-one "$SELF" "$OUT/env/"
+echo "per_warp        $PW" >> "$OUT/env/VERSIONS"
+jobs=$OUT/env/jobs.txt; : > "$jobs"
+for sim in $SIMS; do
+  for g in $(seq 1 24); do echo "$sim A-l256-g$g -g $g -l 256 -p $PW" >> "$jobs"; done
+  for l in 32 64 128 512 1024; do g=$((192 * 32 / l)); echo "$sim B-l$l-g$g -g $g -l $l -p $PW" >> "$jobs"; done
+  for l in 32 64 128 256 512 1024; do g=$((192 * 32 / l)); echo "$sim B-l$l-g$g-bar -g $g -l $l -b -p $PW" >> "$jobs"; done
+  for kb in 16 22 24 32 40 48; do echo "$sim C-l256-g24-m${kb}k -g 24 -l 256 -m $((kb * 1024)) -p $PW" >> "$jobs"; done
+done
+export W
+xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; label=$1; shift
+  drun --name rw-$GPU-$sim-$label -e VORTEX_PROFILING=1 $IMAGE /work/experiments/common/rwarp-one $W $sim $label "$*"' < "$jobs" >> "logs/$NAME.log" 2>&1
+echo "sim,label,local,groups,warps,lmem_bytes,barrier,steps,cycles_s,cycles_2s,chase_cycles,cycles_per_step,avg_resident_warps,gs_cta_per_core,gs_limited_by,status" > "$OUT/results.csv"
+cat "$OUT"/rows/*.csv | sort -t, -k1,1 -k2,2V >> "$OUT/results.csv"
+echo "RWARP-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

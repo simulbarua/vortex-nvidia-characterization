@@ -1,0 +1,36 @@
+#!/bin/bash
+# Vortex one-setting tests on Rodinia points (follow-up to results/rodinia-baseline-20261123).
+# Each job changes one setting of the a100_ocl profile and runs one point with VORTEX_PROFILING=1.
+#   ubench/vx-knobs <outdir-name> [classes, default 1]
+set -uo pipefail
+cd ~/projects/vnc-profile-test
+NAME=$1; CL=${2:-1}; OUT=results/$NAME; W=/work/$OUT; I=${IMAGE:-vnc-env:profile-test-cta64}
+mkdir -p $OUT/env logs
+cp "$0" ubench/rodinia-one vortex-profiles/a100_ocl_novm.json vortex-profiles/a100_ocl_nostkil.json $OUT/env/
+echo "date_utc $(date -u +%FT%TZ) image $I $(docker image inspect $I --format '{{.Id}}')" > $OUT/env/VERSIONS
+# setting | docker env
+KNOBS=$(cat <<K
+base|
+lsu32|-e CONFIGS=-DVX_CFG_NUM_LSU_LANES=32
+dc16|-e CONFIGS=-DVX_CFG_DCACHE_NUM_BANKS=16
+lmem32|-e CONFIGS=-DVX_CFG_LMEM_NUM_BANKS=32
+sfu4|-e CONFIGS=-DVX_CFG_NUM_SFU_BLOCKS=4
+alu32|-e CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32
+novm|-e PROFILE=a100_ocl_novm
+nostkil|-e PROFILE=a100_ocl_nostkil
+K
+)
+POINTS=${POINTS:-"hotspot|r256-i4|-r 256 -c 256 -y 2 -i 4 -b 16
+nw|n512|-n 512 -p 10"}
+jobs=$OUT/env/jobs.txt; : > $jobs
+while IFS='|' read -r app label opts; do
+  while IFS='|' read -r k e; do echo "$k|$e|$app|$label|$opts" >> $jobs; done <<< "$KNOBS"
+done <<< "$POINTS"
+export OUT W I CL
+cat $jobs | xargs -P ${PAR:-4} -I{} bash -c '
+  IFS="|" read -r k e app label opts <<< "{}"
+  docker run --rm --name kn-$k-$app -v $PWD:/work \
+    -v $PWD/vortex-profiles/a100_ocl_novm.json:/opt/vortex/profiles/a100_ocl_novm.json:ro \
+    -v $PWD/vortex-profiles/a100_ocl_nostkil.json:/opt/vortex/profiles/a100_ocl_nostkil.json:ro \
+    $e $I /work/ubench/rodinia-one $W vortex $app $label-$k "$opts" "$CL"' >> logs/$NAME.log 2>&1
+echo "VX-KNOBS-DONE $(date -u +%FT%TZ)" >> $OUT/env/VERSIONS; echo VX-KNOBS-DONE >> logs/$NAME.log

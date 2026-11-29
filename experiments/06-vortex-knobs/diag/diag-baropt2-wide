@@ -1,0 +1,14 @@
+#!/bin/bash
+# Diagnostic: inlined barrier (diag/kernel-riscv64-barrier-opt2.bc) together with the "wide" core
+# (32 LSU lanes, 4 SFU blocks, 32 ALU lanes, 32 FPU lanes). Starts once diag-baropt2 has finished.
+cd ~/projects/vnc-profile-test
+until grep -q DIAG-BAROPT2-DONE logs/diag-baropt2.log; do sleep 20; done
+I=vnc-env:profile-test-cta64; B=/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc
+M="-v $PWD:/work -v $PWD/diag/kernel-riscv64-barrier-opt2.bc:$B:ro"
+K=/work/results/vx-knobs-20261124
+W="-DVX_CFG_NUM_LSU_LANES=32 -DVX_CFG_NUM_SFU_BLOCKS=4 -DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32"
+docker run --rm $M -e "CONFIGS=$W" -e TIME_LIMIT=2400 $I /work/ubench/rodinia-one $K vortex hotspot r256-i4-baropt2wide "-r 256 -c 256 -y 2 -i 4 -b 16" 1 &
+docker run --rm $M -e "CONFIGS=$W" -e TIME_LIMIT=2400 $I /work/ubench/rodinia-one $K vortex nw n512-baropt2wide "-n 512 -p 10" 1 &
+docker run --rm -v $PWD:/work -e "CONFIGS=$W" -e TIME_LIMIT=2400 $I /work/ubench/rodinia-one $K vortex nw n512-wide "-n 512 -p 10" 1 &
+wait
+echo DIAG-BAROPT2-WIDE-DONE

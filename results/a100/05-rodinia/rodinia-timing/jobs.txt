@@ -1,0 +1,5 @@
+gaussian s128 -q -s 128
+nw n256 -n 256 -p 10
+nw n512 -n 512 -p 10
+hotspot r256-i4 -r 256 -c 256 -y 2 -i 4 -b 16
+hotspot r512-i4 -r 512 -c 512 -y 2 -i 4 -b 16
