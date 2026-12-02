@@ -1,0 +1,4 @@
+vortex - - sgemm n256 -n 256 -l 16
+gpgpusim - - sgemm n256 -n 256 -l 16
+vortex - - sgemm2 n256 -n 256
+gpgpusim - - sgemm2 n256 -n 256
