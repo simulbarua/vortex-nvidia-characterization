@@ -22,3 +22,4 @@ host            Linux x86_64, 4 CPUs for docker
 host            Linux x86_64, 4 CPUs for docker
 vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
 vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+GEMM-DONE 2026-12-02T02:04:46Z
