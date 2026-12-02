@@ -1,0 +1,8 @@
+vortex - - conv3 n2048 -n 2048 -l 16
+gpgpusim - - conv3 n2048 -n 2048 -l 16
+vortex - - conv3 n1024 -n 1024 -l 16
+gpgpusim - - conv3 n1024 -n 1024 -l 16
+vortex - - conv3 n512 -n 512 -l 16
+gpgpusim - - conv3 n512 -n 512 -l 16
+vortex - NUM_ALU_LANES=32,NUM_FPU_LANES=32 conv3 n1024-alu32 -n 1024 -l 16
+vortex - NUM_LSU_LANES=32 conv3 n1024-lsu32 -n 1024 -l 16
