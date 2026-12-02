@@ -33,4 +33,20 @@ Warp instructions are RISC-V on Vortex and PTX on GPGPU-Sim, so their ratio is n
   (inferred, as in `03-vortex-limits`). Vortex runs 2.3x GPGPU-Sim's warp instructions.
 - The gap shrinks slightly with N (4.89 → 4.24 → 4.15), consistent with a fixed per-launch cost on Vortex.
 
+**Comparable counters, Vortex vs GPGPU-Sim.**
+Counters that measure the same thing on both simulators (`experiments/09-gemm/compare.py`; pairs as in
+`05-rodinia` SUMMARY): warp instructions (RISC-V / PTX), IPC, resident warps (Vortex scheduler occupancy /
+GPGPU-Sim `gpu_tot_occupancy` × 64), active threads per warp (Vortex `simt_util` / GPGPU-Sim
+`gpu_tot_sim_insn` per warp instruction), per-thread loads+stores (Vortex core loads+stores / GPGPU-Sim global +
+shared + kernel-argument instructions). L1/L2 hit rates are not paired (different line formats and counting),
+and the Vortex cache counters were not collected (one counter group per run). Full table: `results.csv`.
+
+| Run | App | N | Cycles VX | Cycles GS | VX/GS | Warp instr. VX | Warp instr. GS | VX/GS | IPC VX | IPC GS | Resident warps VX | GS | Active threads/warp VX | GS | Thread ld+st VX | GS | VX/GS |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| conv-20261202 | conv3 | 512 | 1.39M | 0.28M | 4.89 | 1.01M | 0.44M | 2.28 | 0.73 | 1.56 | 63.9 | 53.1 | 32.0 | 32.0 | 9.74M | 6.03M | 1.61 |
+| conv-20261202 | conv3 | 1024 | 4.77M | 1.12M | 4.24 | 4.01M | 1.77M | 2.26 | 0.84 | 1.57 | 64.0 | 52.9 | 32.0 | 32.0 | 38.83M | 24.12M | 1.61 |
+| conv-20261202 | conv3 | 2048 | 18.97M | 4.57M | 4.15 | 16.00M | 7.08M | 2.26 | 0.84 | 1.55 | 64.0 | 54.3 | 32.0 | 32.0 | 155.23M | 96.47M | 1.61 |
+
+Resident warps: GPGPU-Sim holds 53-54 of 64 (Vortex 64).
+
 **Runs.** `conv-20261202/`: rows, `results.csv`, `env/`. Raw logs are not in git.

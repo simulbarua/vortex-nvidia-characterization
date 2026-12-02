@@ -6,7 +6,7 @@
 # here use counter class 1 only (core: stalls, instruction mix, loads/stores), so the Vortex L1/L2/lmem/DRAM
 # columns are empty unless a run used another VORTEX_PROFILING class.
 # Ratio = Vortex cycles / GPGPU-Sim cycles of the base point (label without -inl/-alu32/... suffix).
-import re, sys, os, glob, csv, types
+import re, sys, os, glob, csv, types, tempfile, shutil
 root = sys.argv[1]
 
 # Load the per-run parsers (wall, vortex, gpgpusim) from the Rodinia table script, without its main part.
@@ -16,10 +16,16 @@ ns.update(re=re, os=os, glob=glob, csv=csv, sys=sys)
 exec(src.split('# Rodinia run folders only')[0].split('root = sys.argv[1]')[1], ns)
 
 def vortex_run(d):
-    # 05's vortex() globs raw/vortex-<app>-<label>-c*/; point it at this one run folder instead.
-    ns['glob'] = types.SimpleNamespace(glob=lambda pat: [d])
+    # 05's vortex() globs raw/vortex-<app>-<label>-c*/; point it at this one run folder instead. Multi-core logs
+    # also print every counter per core ("PERF: coreN: ..."), so parse a copy without those lines (chip totals).
+    t = open(os.path.join(d, 'sim.log'), errors='replace').read() if os.path.exists(os.path.join(d, 'sim.log')) else ''
+    tmp = tempfile.mkdtemp(suffix='-c1')
+    open(os.path.join(tmp, 'sim.log'), 'w').write(re.sub(r'(?m)^PERF: core\d+:.*\n', '', t))
+    if os.path.exists(os.path.join(d, 'time.log')): shutil.copy(os.path.join(d, 'time.log'), tmp)
+    ns['glob'] = types.SimpleNamespace(glob=lambda pat: [tmp + '/'])
     r = ns['vortex'](None, None)
     ns['glob'] = glob
+    shutil.rmtree(tmp)
     cf = os.path.join(d, 'configs.txt')
     m = re.search(r'VORTEX_PROFILING=(\d+)', open(cf).read()) if os.path.exists(cf) else None
     r['classes'] = 'c' + (m[1] if m else '1')
