@@ -1,9 +1,0 @@
-{
-  "extends": "a100_ocl",
-  "core": {
-    "VX_CFG_VM_ENABLE": false
-  },
-  "sources": {
-    "VM_ENABLE": "Diagnostic only (bandwidth limit study, 22 Nov 2026): a100_ocl with virtual memory off, to measure the cost of address translation"
-  }
-}
