@@ -1,9 +1,9 @@
-app,label,sim,n,status,wall_s,warp_instrs,cycles,config,ipc_warp,vx_gs_cycles,avg_warps
-conv3,n512,vortex,512,PASSED,34,1007552,1385594,PROFILE=a100_ocl CONFIGS=,0.727,4.89,
-conv3,n512,gpgpusim,512,PASSED,22,442368,283349,,1.561,,53.1
-conv3,n1024,vortex,1024,PASSED,130,4005824,4767722,PROFILE=a100_ocl CONFIGS=,0.84,4.24,
-conv3,n1024-alu32,vortex,1024,PASSED,137,4005824,4766359,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32,0.84,4.24,
-conv3,n1024-lsu32,vortex,1024,PASSED,159,4005824,2177783,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_LSU_LANES=32,1.839,1.94,
-conv3,n1024,gpgpusim,1024,PASSED,109,1769472,1124362,,1.574,,52.9
-conv3,n2048,vortex,2048,PASSED,483,15998912,18969908,PROFILE=a100_ocl CONFIGS=,0.843,4.15,
-conv3,n2048,gpgpusim,2048,PASSED,449,7077888,4568377,,1.549,,54.3
+app,label,sim,status,idle_pct,avg_warps,active_threads_per_warp,stall_fetch_pct,stall_ibuf_pct,stall_scrb_pct,stall_opds_pct,stall_alu_pct,stall_lsu_pct,stall_sfu_pct,stall_fpu_pct,mix_alu_pct,mix_lsu_pct,mix_sfu_pct,mix_fpu_pct,branches,divergent,load_lat,thread_loads,thread_stores,classes,cycles,warp_instrs,ipc_warp,wall_s_max,launches,thread_instrs,cta_per_core,l1_accesses,l2_accesses,l1_misses,l2_misses,l1_pending_hits,l2_pending_hits,l1_reservation_fails,l2_reservation_fails,load_insn,store_insn,shmem_insn,shmem_bkconflict,param_mem_insn,stall_shd_mem,ws_stall,ws_idle,ws_scoreboard,avg_mem_lat,wall_s,n,vx_gs_cycles,config
+conv3,n512,vortex,PASSED,52,63.9,32.0,0,0,71,2,0,0,0,0,53,30,9,8,116992,0,39.97,8144896,1591296,c1,1385594,1007552,0.727,34.32,,,,,,,,,,,,,,,,,,,,,,,512,4.89,PROFILE=a100_ocl CONFIGS=
+conv3,n512,gpgpusim,PASSED,,53.1,,,,,,,,,,,,,,,,,,,,283349,442368,1.561,,1,14155776,8 (threads regs),524288,65815,65815,32768,8407,0,18725,0,4718592,262144,0,0,1048576,84939,626973,2138,61913,205,22.25,512,,
+conv3,n1024,vortex,PASSED,47,64.0,32.0,0,0,72,2,0,0,0,0,52,30,9,8,461056,0,33.93,32524288,6309888,c1,4767722,4005824,0.84,129.5,,,,,,,,,,,,,,,,,,,,,,,1024,4.24,PROFILE=a100_ocl CONFIGS=
+conv3,n1024-alu32,vortex,PASSED,47,64.0,32.0,0,0,68,2,0,0,0,0,52,30,9,8,230528,0,34.02,32524288,6309888,c1,4766359,4005824,0.84,137.46,,,,,,,,,,,,,,,,,,,,,,,1024,4.24,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32
+conv3,n1024-lsu32,vortex,PASSED,24,63.9,32.0,0,0,96,5,0,0,0,0,52,30,9,8,461056,0,52.37,32524288,6309888,c1,2177783,4005824,1.839,159.34,,,,,,,,,,,,,,,,,,,,,,,1024,1.94,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_LSU_LANES=32
+conv3,n1024,gpgpusim,PASSED,,52.9,,,,,,,,,,,,,,,,,,,,1124362,1769472,1.574,,1,56623104,8 (threads regs),2097152,262924,262924,131072,34113,0,51245,0,18874368,1048576,0,0,4194304,334918,2492020,2414,233538,204,108.64,1024,,
+conv3,n2048,vortex,PASSED,46,64.0,32.0,0,0,72,2,0,0,0,0,52,30,9,8,1837312,0,0.89,130041856,25184256,c1,18969908,15998912,0.843,483.3,,,,,,,,,,,,,,,,,,,,,,,2048,4.15,PROFILE=a100_ocl CONFIGS=
+conv3,n2048,gpgpusim,PASSED,,54.3,,,,,,,,,,,,,,,,,,,,4568377,7077888,1.549,,1,226492416,8 (threads regs),8388608,1137894,1137894,524288,155599,0,544423,0,75497472,4194304,0,0,16777216,1396127,9992323,1622,1201671,207,449.3,2048,,
