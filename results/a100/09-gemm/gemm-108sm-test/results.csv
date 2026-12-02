@@ -1,0 +1,5 @@
+app,label,sim,n,status,wall_s,warp_instrs,cycles,config,ipc_warp,vx_gs_cycles,avg_warps
+sgemm,n256,vortex,256,PASSED,456,4067328,172416,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_CORES=108,23.59,2.66,
+sgemm,n256,gpgpusim,256,PASSED,346,4528128,64727,,69.957,,18.9
+sgemm2,n256,vortex,256,PASSED,962,15650816,401679,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_CORES=108,38.963,6.02,
+sgemm2,n256,gpgpusim,256,PASSED,425,7225344,66775,,108.204,,37.3

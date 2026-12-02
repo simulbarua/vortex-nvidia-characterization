@@ -7,3 +7,4 @@ gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
 host            Linux x86_64, 4 CPUs for docker
 gpgpu-sim cfg   gpus/a100/gpgpusim-108sm; vortex VXCFG_ALL NUM_CORES=108
 vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+GEMM-DONE 2026-12-02T04:48:13Z
