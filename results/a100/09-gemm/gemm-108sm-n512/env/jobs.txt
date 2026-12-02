@@ -1,0 +1,2 @@
+vortex - - sgemm2 n512 -n 512
+gpgpusim - - sgemm2 n512 -n 512
