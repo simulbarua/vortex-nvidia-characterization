@@ -34,7 +34,7 @@ RUN if [ -n "$APT_MIRROR" ]; then \
 
 # Reuse the group if the GID already exists in Ubuntu (e.g. GID 20 on macOS is "dialout" there).
 RUN (getent group ${GID} >/dev/null || groupadd -g ${GID} dev) \
- && useradd -m -u ${UID} -g ${GID} -s /bin/bash dev \
+ && useradd -m -o -u ${UID} -g ${GID} -s /bin/bash dev \
  && mkdir -p /work && chown ${UID}:${GID} /work
 
 # ---- CUDA 11.8 subset -------------------------------------------------------

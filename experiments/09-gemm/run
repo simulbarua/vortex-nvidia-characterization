@@ -1,0 +1,43 @@
+#!/bin/bash
+# SGEMM (bench/gemm: naive sgemm, tiled sgemm2) on both simulators: a compute-bound point the Rodinia apps lack.
+# One container per job, each through experiments/common/sweep-one (VORTEX_PROFILING=1 on Vortex).
+#   experiments/09-gemm/run [--gpu <gpu>] [name]        results/<gpu>/09-gemm/<name>/ (default gemm-<UTC date>)
+#   python3 experiments/09-gemm/table.py results/<gpu>/09-gemm/<name>   -> results.csv and the README table
+# Env: SIMS (default "vortex gpgpusim"), PAR (4), TIME_LIMIT (s per run, default 7200),
+#   POINTS (lines "app label options"; run on every sim in SIMS),
+#   VX_POINTS (lines "app label lib vxcfg options", Vortex only; lib "inl" = VX_LIB, the inlined-barrier
+#   library bench/libs/kernel-riscv64-barrier-opt2.bc, "-" = shipped; vxcfg "NAME=v,..." or "-").
+source "$(dirname "$0")/../common/env.sh"
+SIMS=${SIMS:-vortex gpgpusim}; VX_LIB=${VX_LIB:-$BARRIER_LIB}
+NAME=${1:-gemm-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"
+cp experiments/common/sweep-one "$SELF" "$HERE/table.py" "$OUT/env/"
+srctar -C bench/gemm --exclude=.DS_Store -czf "$OUT/env/gemm-src.tar.gz" .
+libnote "$VX_LIB" "$OUT"
+echo "vortex library  shipped, and $VX_LIB (sha256 $(shasum -a 256 "$VX_LIB" | cut -c1-16)) for lib=inl points" >> "$OUT/env/VERSIONS"
+# Naive sgemm: 16x16 work-groups (-l 16; upstream uses 1x1). sgemm2: upstream TILE_SIZE=4 (4x4 work-groups).
+POINTS=${POINTS:-"sgemm n256 -n 256 -l 16
+sgemm2 n256 -n 256
+sgemm n128 -n 128 -l 16
+sgemm2 n128 -n 128"}
+VX_POINTS=${VX_POINTS:-"sgemm2 n256-inl inl - -n 256
+sgemm2 n128-inl inl - -n 128
+sgemm2 n256-alu32 - NUM_ALU_LANES=32,NUM_FPU_LANES=32 -n 256
+sgemm2 n256-lsu32 - NUM_LSU_LANES=32 -n 256"}
+jobs=$OUT/env/jobs.txt; : > "$jobs"
+while read -r app label opts; do
+  [ -n "$app" ] || continue
+  for sim in $SIMS; do echo "$sim - - $app $label $opts" >> "$jobs"; done
+done <<< "$POINTS"
+case " $SIMS " in *" vortex "*)
+  while read -r app label lib cfg opts; do
+    [ -n "$app" ] && echo "vortex $lib $cfg $app $label $opts" >> "$jobs"
+  done <<< "$VX_POINTS";;
+esac
+export W VX_LIB TIME_LIMIT=${TIME_LIMIT:-7200}
+xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; lib=$1; cfg=$2; app=$3; label=$4; shift 5
+  id=$sim-$app-$label; m=; [ "$lib" = inl ] && m="-v $REPO/$VX_LIB:$POCL_LIB:ro"
+  [ "$cfg" = - ] && cfg=
+  drun --name gm-$GPU-$id $m -e VXCFG="$cfg" -e TIME_LIMIT $IMAGE \
+    /work/experiments/common/sweep-one $W $sim /work/bench/gemm/$app $id "$*"' < "$jobs" >> "logs/$NAME.log" 2>&1
+echo "GEMM-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
