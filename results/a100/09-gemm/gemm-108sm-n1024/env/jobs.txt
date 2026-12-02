@@ -1,4 +1,2 @@
-vortex - - sgemm2 n1024 -n 1024
 gpgpusim - - sgemm2 n1024 -n 1024
-vortex - - sgemm n1024 -n 1024 -l 16
 gpgpusim - - sgemm n1024 -n 1024 -l 16
