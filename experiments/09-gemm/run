@@ -35,7 +35,7 @@ case " $SIMS " in *" vortex "*)
   done <<< "$VX_POINTS";;
 esac
 export W VX_LIB TIME_LIMIT=${TIME_LIMIT:-7200}
-xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; lib=$1; cfg=$2; app=$3; label=$4; shift 5
+xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; lib=$1; cfg=$2; app=$3; label=$4; shift 4
   id=$sim-$app-$label; m=; [ "$lib" = inl ] && m="-v $REPO/$VX_LIB:$POCL_LIB:ro"
   [ "$cfg" = - ] && cfg=
   drun --name gm-$GPU-$id $m -e VXCFG="$cfg" -e TIME_LIMIT $IMAGE \
