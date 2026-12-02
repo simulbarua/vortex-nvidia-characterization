@@ -14,6 +14,6 @@ in one file: [RESULTS.md](RESULTS.md).
 | `06-vortex-knobs/` | the shipped `barrier()` is the biggest single cause; then LSU/SFU width and work-group start cost |
 | `07-dram/` | unloaded DRAM latency and peak bandwidth already agree; Vortex's DRAM-size loss is its TLB (virtual memory) |
 | `08-sweep/` | latency knobs act alike; GPGPU-Sim is latency/MSHR-bound, Vortex LSU/issue-bound; L1 MSHRs not matched |
-| `09-gemm/` | SGEMM: naive 1.48-1.65x, tiled (4x4 tiles) 4.4-5.3x Vortex/GPGPU-Sim; ALU/FPU lanes 32 no effect, LSU lanes 32 0.90x |
+| `09-gemm/` | SGEMM: naive 1.48-1.65x, tiled (4x4 tiles) 4.4-5.3x Vortex/GPGPU-Sim; full chip (108 SMs) tiled N=512 10.4x; ALU/FPU lanes 32 no effect, LSU lanes 32 0.90x |
 | `10-conv/` | 3×3 convolution: Vortex 4.2-4.9x slower, LSU-bound (32 LSU lanes 0.46x, gap → 1.94x); ALU/FPU lanes no effect |
 | `checks/` | same cycles on a second host and with this repo's drivers |

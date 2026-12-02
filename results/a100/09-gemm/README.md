@@ -48,7 +48,7 @@ VX/GS cycles divides by the GPGPU-Sim run of the same app and N.
   latency and issue, not ALU/FPU width.
 - The gap grows with N up to 256 and then levels off (naive 1.48→1.62→1.65, tiled 4.36→5.27→5.26).
 
-**Comparable counters, Vortex vs GPGPU-Sim** (base points; `gemm-108sm-test` = full chip).
+**Comparable counters, Vortex vs GPGPU-Sim** (base points; `gemm-108sm-*` = full chip).
 Counters that measure the same thing on both simulators (`experiments/09-gemm/compare.py`; pairs as in
 `05-rodinia` SUMMARY): warp instructions (RISC-V / PTX), IPC, resident warps (Vortex scheduler occupancy /
 GPGPU-Sim `gpu_tot_occupancy` × 64), active threads per warp (Vortex `simt_util` / GPGPU-Sim
@@ -66,6 +66,7 @@ and the Vortex cache counters were not collected (one counter group per run). Fu
 | gemm-n512-20261202 | sgemm2 | 512 | 205.08M | 38.98M | 5.26 | 119.25M | 57.21M | 2.08 | 0.58 | 1.47 | 1.1 | 63.9 | 16.0 | 16.0 | 678.97M | 403.96M | 1.68 |
 | gemm-108sm-test | sgemm | 256 | 0.17M | 0.06M | 2.66 | 4.07M | 4.53M | 0.90 | 23.59 | 69.96 | 19.3 | 18.9 | 32.0 | 30.1 | 35.98M | 33.88M | 1.06 |
 | gemm-108sm-test | sgemm2 | 256 | 0.40M | 0.07M | 6.02 | 15.65M | 7.23M | 2.17 | 38.96 | 108.20 | 36.8 | 37.3 | 16.0 | 16.0 | 87.03M | 50.66M | 1.72 |
+| gemm-108sm-n512 | sgemm2 | 512 | 6.19M | 0.59M | 10.42 | 120.12M | 57.21M | 2.10 | 19.41 | 96.33 | 61.8 | 62.8 | 16.0 | 16.0 | 680.94M | 403.96M | 1.69 |
 
 - **Naive sgemm does no extra memory work on Vortex**: per-thread loads+stores are 1.01-1.06x GPGPU-Sim's
   and warp instructions 0.83-0.90x, so its gap is IPC alone (about half). sgemm2 does 1.7x the loads+stores
@@ -83,9 +84,15 @@ single-SM calibration does not cover shared-L2 or DRAM contention across 108 cor
 | sgemm | 256 | GPGPU-Sim | 64,727 | 4,528,128 | 69.96 |  | 33.7x | 346 | PASSED |
 | sgemm2 | 256 | Vortex | 401,679 | 15,650,816 | 38.96 | 6.02 | 64.5x | 962 | PASSED |
 | sgemm2 | 256 | GPGPU-Sim | 66,775 | 7,225,344 | 108.20 |  | 73.6x | 425 | PASSED |
+| sgemm2 | 512 | Vortex | 6,188,001 | 120,120,576 | 19.41 | 10.42 | 33.1x | 10,664 | PASSED |
+| sgemm2 | 512 | GPGPU-Sim | 593,945 | 57,212,928 | 96.33 |  | 65.6x | 3,853 | PASSED |
 
-- **The gap widens on the full chip**: naive 1.62x → 2.66x, tiled 5.27x → 6.02x. Vortex gains less from
-  108 cores than GPGPU-Sim (20.5x vs 33.7x naive).
+- **The gap widens on the full chip**: naive 1.62x → 2.66x at N=256; tiled 5.27x → 6.02x at N=256 and
+  5.26x → **10.42x** at N=512. Vortex gains less from 108 cores than GPGPU-Sim (tiled N=512: 33.1x vs 65.6x;
+  naive N=256: 20.5x vs 33.7x).
+- At N=512 tiled, Vortex's average load latency rises 6.4x from one core to 108 (8.8 → 56.4 cycles) and its
+  scheduler is idle 96% of cycles; GPGPU-Sim's average memory latency rises 2.1x (202 → 417). Both feel
+  the shared L2, Vortex much more (inferred from these averages; L2 queueing was not traced).
 - Vortex's naive-sgemm load latency doubles (65 → 125 cycles), consistent with 108 cores sharing the L2
   (inferred). Each Vortex core also runs its own start-up, so warp instructions rise 3-7%.
 - Naive sgemm at N=256 has 256 work-groups for 108 SMs (about 2.4 each), so neither simulator fills the chip;
@@ -97,6 +104,7 @@ single-SM calibration does not cover shared-L2 or DRAM contention across 108 cor
 |---|---|
 | `gemm-20261202/` | N=128 and 256, both simulators, plus the Vortex `inl`, `alu32` and `lsu32` points: `results.csv`, rows, `env/` |
 | `gemm-108sm-test/` | full chip (108 SMs / cores), N=256, both simulators |
+| `gemm-108sm-n512/` | full chip, tiled sgemm2 N=512, both simulators |
 | `gemm-n512-20261202/` | N=512, both simulators, plus Vortex `inl` (relaunched after a container restart; `env/jobs.txt`) |
 
 Raw logs are not in git; `rows/` holds one line per run.
