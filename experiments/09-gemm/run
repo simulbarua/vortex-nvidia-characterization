@@ -6,11 +6,16 @@
 # Env: SIMS (default "vortex gpgpusim"), PAR (4), TIME_LIMIT (s per run, default 7200),
 #   POINTS (lines "app label options"; run on every sim in SIMS),
 #   VX_POINTS (lines "app label lib vxcfg options", Vortex only; lib "inl" = VX_LIB, the inlined-barrier
-#   library bench/libs/kernel-riscv64-barrier-opt2.bc, "-" = shipped; vxcfg "NAME=v,..." or "-").
+#   library bench/libs/kernel-riscv64-barrier-opt2.bc, "-" = shipped; vxcfg "NAME=v,..." or "-"),
+#   GS_CONFIG (GPGPU-Sim config dir under the repo, default $GDIR/gpgpusim), VXCFG_ALL (NAME=v,... added to
+#   every Vortex point). Full chip: GS_CONFIG=gpus/a100/gpgpusim-108sm VXCFG_ALL=NUM_CORES=108.
 source "$(dirname "$0")/../common/env.sh"
 SIMS=${SIMS:-vortex gpgpusim}; VX_LIB=${VX_LIB:-$BARRIER_LIB}
 NAME=${1:-gemm-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+[ -n "${GS_CONFIG:-}" ] && GS_CFG=/work/$GS_CONFIG
 mkdir -p "$OUT/raw" "$OUT/rows" logs; versions "$OUT"
+[ -n "${GS_CONFIG:-}" ] && cp "$GS_CONFIG/gpgpusim.config" "$OUT/env/gpgpusim.config"
+echo "gpgpu-sim cfg   ${GS_CFG#/work/}; vortex VXCFG_ALL ${VXCFG_ALL:-none}" >> "$OUT/env/VERSIONS"
 cp experiments/common/sweep-one "$SELF" "$HERE/table.py" "$OUT/env/"
 srctar -C bench/gemm --exclude=.DS_Store -czf "$OUT/env/gemm-src.tar.gz" .
 libnote "$VX_LIB" "$OUT"
@@ -34,10 +39,10 @@ case " $SIMS " in *" vortex "*)
     [ -n "$app" ] && echo "vortex $lib $cfg $app $label $opts" >> "$jobs"
   done <<< "$VX_POINTS";;
 esac
-export W VX_LIB TIME_LIMIT=${TIME_LIMIT:-7200}
+export W VX_LIB GS_CFG VXCFG_ALL=${VXCFG_ALL:-} TIME_LIMIT=${TIME_LIMIT:-7200}
 xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; lib=$1; cfg=$2; app=$3; label=$4; shift 4
   id=$sim-$app-$label; m=; [ "$lib" = inl ] && m="-v $REPO/$VX_LIB:$POCL_LIB:ro"
-  [ "$cfg" = - ] && cfg=
+  [ "$cfg" = - ] && cfg=; cfg=$(echo "$VXCFG_ALL,$cfg" | sed "s/^,//; s/,\$//")
   drun --name gm-$GPU-$id $m -e VXCFG="$cfg" -e TIME_LIMIT $IMAGE \
     /work/experiments/common/sweep-one $W $sim /work/bench/gemm/$app $id "$*"' < "$jobs" >> "logs/$NAME.log" 2>&1
 echo "GEMM-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
