@@ -1,0 +1,6 @@
+app,label,sim,n,status,wall_s,warp_instrs,cycles,config,ipc_warp,vx_gs_cycles,avg_warps
+sgemm,n512,vortex,512,PASSED,634,29917120,28636422,PROFILE=a100_ocl CONFIGS=,1.045,1.65,
+sgemm,n512,gpgpusim,512,PASSED,1320,35938304,17339401,,2.073,,64.0
+sgemm2,n512,vortex,512,PASSED,2647,119250880,205082553,PROFILE=a100_ocl CONFIGS=,0.581,5.26,
+sgemm2,n512-inl,vortex,512,PASSED,1975,68853696,176764833,PROFILE=a100_ocl CONFIGS=,0.39,4.53,
+sgemm2,n512,gpgpusim,512,PASSED,2289,57212928,38978348,,1.468,,63.9

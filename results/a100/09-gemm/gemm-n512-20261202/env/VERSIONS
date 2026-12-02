@@ -1,0 +1,26 @@
+date_utc        2026-12-02T01:07:31Z
+gpu             a100 (vortex a100_ocl, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:latest sha256:872e0371ac33b12660bc36ac200472a35ee4beadc3b42fdd01f0b0f8357226b9
+repo            5321055-dirty
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Linux x86_64, 4 CPUs for docker
+vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+date_utc        2026-12-02T01:26:27Z
+gpu             a100 (vortex a100_ocl, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+date_utc        2026-12-02T01:26:27Z
+gpu             a100 (vortex a100_ocl, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:latest sha256:872e0371ac33b12660bc36ac200472a35ee4beadc3b42fdd01f0b0f8357226b9
+image           vnc-env:latest sha256:872e0371ac33b12660bc36ac200472a35ee4beadc3b42fdd01f0b0f8357226b9
+repo            ec21922-dirty
+repo            ec21922-dirty
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Linux x86_64, 4 CPUs for docker
+host            Linux x86_64, 4 CPUs for docker
+vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+GEMM-DONE 2026-12-02T02:04:46Z
+GEMM-DONE 2026-12-02T02:10:45Z

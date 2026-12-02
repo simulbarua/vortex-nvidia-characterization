@@ -1,0 +1,58 @@
+# A100 · 09 GEMM, SGEMM naive and tiled (2 Dec 2026)
+
+What and how: `experiments/09-gemm/README.md`. 17 runs, all passed their own result check.
+
+**Setup.** SGEMM from Vortex's `tests/opencl`, kernel code unchanged (`bench/gemm`), on one core / one
+SM with the matched a100 configuration. `sgemm`: naive, 16×16 work-groups (host option `-l 16`;
+upstream uses 1×1). `sgemm2`: tiled with static `__local`, upstream `TILE_SIZE=4` (16-thread
+work-groups, two barriers per tile). Vortex variants: `inl` = `barrier()` inlined
+(`bench/libs/kernel-riscv64-barrier-opt2.bc`), `alu32` = ALU/FPU lanes 16→32, `lsu32` = LSU lanes 8→32.
+All inputs fit in the 40 MB L2 (N=512: 3 MB). Wall time on a 4-CPU x86_64 host, 2-4 runs at a time.
+
+| App | N | Simulator (variant) | Cycles | Warp instructions | IPC | VX/GS cycles | Wall (s) | Check |
+|---|---:|---|---:|---:|---:|---:|---:|---|
+| sgemm | 128 | Vortex | 361,611 | 501,184 | 1.386 | 1.48 | 12 | PASSED |
+| sgemm | 128 | GPGPU-Sim | 244,216 | 574,976 | 2.354 |  | 22 | PASSED |
+| sgemm | 256 | Vortex | 3,527,533 | 3,815,360 | 1.082 | 1.62 | 86 | PASSED |
+| sgemm | 256 | GPGPU-Sim | 2,180,054 | 4,528,128 | 2.077 |  | 192 | PASSED |
+| sgemm | 512 | Vortex | 28,636,422 | 29,917,120 | 1.045 | 1.65 | 634 | PASSED |
+| sgemm | 512 | GPGPU-Sim | 17,339,401 | 35,938,304 | 2.073 |  | 1,320 | PASSED |
+| sgemm2 | 128 | Vortex | 2,683,023 | 1,955,776 | 0.729 | 4.36 | 51 | PASSED |
+| sgemm2 | 128 | Vortex (inl) | 2,052,538 | 1,165,248 | 0.568 | 3.33 | 31 | PASSED |
+| sgemm2 | 128 | GPGPU-Sim | 615,896 | 921,600 | 1.496 |  | 40 | PASSED |
+| sgemm2 | 256 | Vortex | 25,916,640 | 15,138,752 | 0.584 | 5.27 | 362 | PASSED |
+| sgemm2 | 256 | Vortex (inl) | 22,122,374 | 8,830,912 | 0.399 | 4.50 | 229 | PASSED |
+| sgemm2 | 256 | Vortex (alu32) | 25,951,810 | 15,138,752 | 0.583 | 5.28 | 308 | PASSED |
+| sgemm2 | 256 | Vortex (lsu32) | 23,274,947 | 15,138,752 | 0.650 | 4.74 | 334 | PASSED |
+| sgemm2 | 256 | GPGPU-Sim | 4,913,654 | 7,225,344 | 1.470 |  | 317 | PASSED |
+| sgemm2 | 512 | Vortex | 205,082,553 | 119,250,880 | 0.581 | 5.26 | 2,647 | PASSED |
+| sgemm2 | 512 | Vortex (inl) | 176,764,833 | 68,853,696 | 0.390 | 4.53 | 1,975 | PASSED |
+| sgemm2 | 512 | GPGPU-Sim | 38,978,348 | 57,212,928 | 1.468 |  | 2,289 | PASSED |
+
+Warp instructions are RISC-V on Vortex and PTX on GPGPU-Sim, so their ratio is not an efficiency ratio.
+VX/GS cycles divides by the GPGPU-Sim run of the same app and N.
+
+**Result.**
+
+- **Naive GEMM gives the smallest gap measured so far: Vortex 1.48-1.65x slower**, against 2.6-9.8x on
+  Rodinia (`05-rodinia`). Vortex runs fewer warp instructions than GPGPU-Sim (0.83-0.87x) but at half the
+  IPC (1.05-1.39 vs 2.07-2.35); its scheduler stalls are 95-100% scoreboard (waiting on load results).
+- **Tiled sgemm2 widens the gap to 4.4-5.3x** (shipped library), in Hotspot's range. With 4×4 tiles it is
+  slower than the naive kernel on both simulators (16-thread work-groups fill half a warp; two barriers
+  per 4-step tile). Vortex runs 2.1x GPGPU-Sim's warp instructions. At N=256 it does 25.8M thread stores
+  with the shipped `barrier()` and 8.9M inlined, close to the kernel's 8.4M `__local` stores.
+- **Inlining `barrier()` cuts Vortex cycles 14-24%** (gap 3.33-4.53x), less than Hotspot's ~50%, and
+  removes 40-42% of the warp instructions.
+- **ALU/FPU lanes still do not matter: 16→32 gives 1.00x** (+0.1%), as on Rodinia (0.96-1.02x).
+  LSU lanes 8→32 give 0.90x (Rodinia 0.47-0.98x). At these sizes GEMM on Vortex is limited by load
+  latency and issue, not ALU/FPU width.
+- The gap grows with N up to 256 and then levels off (naive 1.48→1.62→1.65, tiled 4.36→5.27→5.26).
+
+**Runs.**
+
+| Folder | What |
+|---|---|
+| `gemm-20261202/` | N=128 and 256, both simulators, plus the Vortex `inl`, `alu32` and `lsu32` points: `results.csv`, rows, `env/` |
+| `gemm-n512-20261202/` | N=512, both simulators, plus Vortex `inl` (relaunched after a container restart; `env/jobs.txt`) |
+
+Raw logs are not in git; `rows/` holds one line per run.
