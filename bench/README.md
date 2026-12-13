@@ -13,4 +13,5 @@ The same OpenCL source runs on both simulators (`vx-run` / `gs-run` take an app 
 | `rodinia/bfs`, `nw`, `hotspot`, `gaussian` | Rodinia 3.1 OpenCL kernels with project host changes (work-group sizes as in Rodinia; NW uses static `__local`; Gaussian needs the `clCreateImage` stub on GPGPU-Sim) |
 | `rodinia/bfs/graphgen.py`, `make-graphs` | BFS inputs: `graph65536.txt` = `graphgen.py 65536 214`; `graph2M.txt` (136 MB, not in git) is made by `make-graphs`; `graph4096.txt` comes from Vortex's BFS test |
 | `gemm/sgemm`, `gemm/sgemm2` | SGEMM from Vortex's `tests/opencl` (kernels unchanged): naive (host option `-l` sets the work-group side; upstream 1) and tiled with static `__local`, `TILE_SIZE=4` |
+| `conv/conv3` | 3×3 convolution from Vortex's `tests/opencl` (kernel unchanged); host option `-l` sets the work-group side (upstream 1) |
 | `libs/kernel-riscv64-barrier-opt2.bc` | POCL's Vortex kernel library with `barrier()` optimised and inlinable (`barrier-lib-recipe.txt`). Mount it over `/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc` with `VX_LIB=` |

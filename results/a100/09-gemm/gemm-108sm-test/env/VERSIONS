@@ -1,0 +1,10 @@
+date_utc        2026-12-02T04:32:09Z
+gpu             a100 (vortex a100_ocl, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:latest sha256:872e0371ac33b12660bc36ac200472a35ee4beadc3b42fdd01f0b0f8357226b9
+repo            c2bc2c2
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Linux x86_64, 4 CPUs for docker
+gpgpu-sim cfg   gpus/a100/gpgpusim-108sm; vortex VXCFG_ALL NUM_CORES=108
+vortex library  shipped, and bench/libs/kernel-riscv64-barrier-opt2.bc (sha256 aabf501307ba7a43) for lib=inl points
+GEMM-DONE 2026-12-02T04:48:13Z

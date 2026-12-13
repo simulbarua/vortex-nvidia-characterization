@@ -1,0 +1,14 @@
+#!/bin/bash
+# 3x3 convolution (bench/conv/conv3) on both simulators, through the 09-gemm driver (same env options:
+# SIMS, PAR, TIME_LIMIT, POINTS, VX_POINTS, GS_CONFIG, VXCFG_ALL; see experiments/09-gemm/run).
+#   experiments/10-conv/run [--gpu <gpu>] [name]       results/<gpu>/10-conv/<name>/ (default conv-<UTC date>)
+#   python3 experiments/09-gemm/table.py results/<gpu>/10-conv/<name>
+# conv3 runs with 16x16 work-groups (-l 16; upstream uses 1x1). Inputs: N=512-2048 (2048: 16 MB in, fits the L2).
+export BENCH=bench/conv RESNAME=10-conv
+export POINTS=${POINTS:-"conv3 n2048 -n 2048 -l 16
+conv3 n1024 -n 1024 -l 16
+conv3 n512 -n 512 -l 16"}
+export VX_POINTS=${VX_POINTS:-"conv3 n1024-alu32 - NUM_ALU_LANES=32,NUM_FPU_LANES=32 -n 1024 -l 16
+conv3 n1024-lsu32 - NUM_LSU_LANES=32 -n 1024 -l 16"}
+args=(); [ "${1:-}" = --gpu ] && { args=(--gpu "$2"); shift 2; }
+exec "$(dirname "$0")/../09-gemm/run" "${args[@]}" "${1:-conv-$(date -u +%Y%m%d)}"

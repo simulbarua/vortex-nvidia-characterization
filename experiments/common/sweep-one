@@ -1,7 +1,8 @@
 #!/bin/bash
 # One sensitivity-sweep run inside the container.
 #   sweep-one <outdir> <vortex|gpgpusim> <app-dir> <id> "<program options>" [host sources...]
-# Vortex: VXCFG="NAME=v,NAME=v" adds -DVX_CFG_NAME=v overrides to the profile (PROFILE env picks the
+# Vortex: VXCFG="NAME=v,NAME=v" adds -DVX_CFG_NAME=v overrides (names starting VX_ pass as -DVX_..., e.g.
+#   VX_DBG_STALL_TIMEOUT) to the profile (PROFILE env picks the
 #   profile, default a100_ocl); VORTEX_PROFILING=1 (cycles, warp instructions).
 # GPGPU-Sim: GS_CFG=<config dir> (default /work/gpus/a100/gpgpusim).
 # Writes <outdir>/raw/<id>/ (sim.log, time.log, ...) and <outdir>/rows/<id>.txt (one line).
@@ -13,7 +14,7 @@ mkdir -p "$OUT/raw" "$OUT/rows"
 passed() { grep -q -i -E '^passed!?$|PASSED' "$1/sim.log" 2>/dev/null; }
 wall() { grep 'Elapsed (wall' "$1/time.log" 2>/dev/null | awk '{print $NF}'; }
 if [ "$SIM" = vortex ]; then
-  CONFIGS=$(echo "${VXCFG:-}" | tr ',' '\n' | sed '/^$/d; s/^/-DVX_CFG_/' | tr '\n' ' ')
+  CONFIGS=$(echo "${VXCFG:-}" | tr ',' '\n' | sed '/^$/d; /^VX_/!s/^/VX_CFG_/; s/^/-D/' | tr '\n' ' ')
   export CONFIGS
   VORTEX_PROFILING=1 RUN_DIR=$d timeout "$LIMIT" vx-run "$APP" "$OPTS" "${SRCS[@]}" > /dev/null 2>&1; rc=$?
   echo "PROFILE=${PROFILE:-a100_ocl} CONFIGS=$CONFIGS" > "$d/configs.txt" 2>/dev/null

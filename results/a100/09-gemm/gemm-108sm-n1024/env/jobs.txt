@@ -1,0 +1,2 @@
+gpgpusim - - sgemm2 n1024 -n 1024
+gpgpusim - - sgemm n1024 -n 1024 -l 16

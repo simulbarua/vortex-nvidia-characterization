@@ -1,13 +1,13 @@
-app,label,sim,n,status,wall_s,warp_instrs,cycles,config,ipc_warp,vx_gs_cycles,avg_warps
-sgemm,n128,vortex,128,PASSED,12,501184,361611,PROFILE=a100_ocl CONFIGS=,1.386,1.48,
-sgemm,n128,gpgpusim,128,PASSED,22,574976,244216,,2.354,,63.7
-sgemm,n256,vortex,256,PASSED,86,3815360,3527533,PROFILE=a100_ocl CONFIGS=,1.082,1.62,
-sgemm,n256,gpgpusim,256,PASSED,192,4528128,2180054,,2.077,,64.0
-sgemm2,n128,vortex,128,PASSED,51,1955776,2683023,PROFILE=a100_ocl CONFIGS=,0.729,4.36,
-sgemm2,n128-inl,vortex,128,PASSED,31,1165248,2052538,PROFILE=a100_ocl CONFIGS=,0.568,3.33,
-sgemm2,n128,gpgpusim,128,PASSED,40,921600,615896,,1.496,,63.8
-sgemm2,n256,vortex,256,PASSED,362,15138752,25916640,PROFILE=a100_ocl CONFIGS=,0.584,5.27,
-sgemm2,n256-alu32,vortex,256,PASSED,308,15138752,25951810,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32,0.583,5.28,
-sgemm2,n256-inl,vortex,256,PASSED,229,8830912,22122374,PROFILE=a100_ocl CONFIGS=,0.399,4.5,
-sgemm2,n256-lsu32,vortex,256,PASSED,334,15138752,23274947,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_LSU_LANES=32,0.65,4.74,
-sgemm2,n256,gpgpusim,256,PASSED,317,7225344,4913654,,1.47,,63.6
+app,label,sim,status,idle_pct,avg_warps,active_threads_per_warp,stall_fetch_pct,stall_ibuf_pct,stall_scrb_pct,stall_opds_pct,stall_alu_pct,stall_lsu_pct,stall_sfu_pct,stall_fpu_pct,mix_alu_pct,mix_lsu_pct,mix_sfu_pct,mix_fpu_pct,branches,divergent,load_lat,thread_loads,thread_stores,classes,cycles,warp_instrs,ipc_warp,wall_s_max,launches,thread_instrs,cta_per_core,l1_accesses,l2_accesses,l1_misses,l2_misses,l1_pending_hits,l2_pending_hits,l1_reservation_fails,l2_reservation_fails,load_insn,store_insn,shmem_insn,shmem_bkconflict,param_mem_insn,stall_shd_mem,ws_stall,ws_idle,ws_scoreboard,avg_mem_lat,wall_s,n,vx_gs_cycles,config
+sgemm,n128,vortex,PASSED,28,63.9,32.0,1,0,95,0,0,0,0,0,57,28,1,13,141568,0,32.3,4425728,116736,c1,361611,501184,1.386,11.84,,,,,,,,,,,,,,,,,,,,,,,128,1.48,PROFILE=a100_ocl CONFIGS=
+sgemm,n128,gpgpusim,PASSED,,63.7,,,,,,,,,,,,,,,,,,,,244216,574976,2.354,,1,18399232,8 (threads regs),264192,6144,6144,2048,21220,0,326,0,4194304,16384,0,0,65536,66048,355231,5332,41321,203,22.11,128,,
+sgemm,n256,vortex,PASSED,33,63.8,32.0,0,0,99,0,0,0,0,0,57,29,1,14,1083648,0,64.86,34424832,411648,c1,3527533,3815360,1.082,86.12,,,,,,,,,,,,,,,,,,,,,,,256,1.62,PROFILE=a100_ocl CONFIGS=
+sgemm,n256,gpgpusim,PASSED,,64.0,,,,,,,,,,,,,,,,,,,,2180054,4528128,2.077,,1,144900096,8 (threads regs),2105344,154350,154350,8192,923952,0,180,0,33554432,65536,0,0,262144,526336,2033673,929,2157482,202,191.69,256,,
+sgemm2,n128,vortex,PASSED,45,63.8,16.0,0,0,92,1,0,0,0,0,47,35,11,7,242816,0,14.61,7693312,3302400,c1,2683023,1955776,0.729,51.01,,,,,,,,,,,,,,,,,,,,,,,128,4.36,PROFILE=a100_ocl CONFIGS=
+sgemm2,n128-inl,vortex,PASSED,55,63.7,16.0,0,0,89,2,0,0,0,0,34,36,18,11,46208,0,12.18,5563392,1172480,c1,2052538,1165248,0.568,30.51,,,,,,,,,,,,,,,,,,,,,,,128,3.33,PROFILE=a100_ocl CONFIGS=
+sgemm2,n128,gpgpusim,PASSED,,63.8,,,,,,,,,,,,,,,,,,,,615896,921600,1.496,,1,29491200,64 (threads regs cta_limit),266240,8192,6144,2048,6144,0,0,0,1048576,16384,5242880,0,65536,199680,1536096,3436,2448,202,39.59,128,,
+sgemm2,n256,vortex,PASSED,53,63.9,16.0,0,0,92,1,0,0,0,0,47,35,11,7,1885312,0,17.84,60105728,25764864,c1,25916640,15138752,0.584,361.95,,,,,,,,,,,,,,,,,,,,,,,256,5.27,PROFILE=a100_ocl CONFIGS=
+sgemm2,n256-alu32,vortex,PASSED,53,63.9,16.0,0,0,91,1,0,0,0,0,47,35,11,7,1885312,0,17.79,60105728,25764864,c1,25951810,15138752,0.583,307.75,,,,,,,,,,,,,,,,,,,,,,,256,5.28,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_ALU_LANES=32 -DVX_CFG_NUM_FPU_LANES=32
+sgemm2,n256-inl,vortex,PASSED,67,63.9,16.0,0,0,90,1,0,0,0,0,33,37,18,12,312448,0,15.93,43197440,8856576,c1,22122374,8830912,0.399,229.12,,,,,,,,,,,,,,,,,,,,,,,256,4.5,PROFILE=a100_ocl CONFIGS=
+sgemm2,n256-lsu32,vortex,PASSED,50,63.9,16.0,0,0,92,1,0,0,0,0,47,35,11,7,1885312,0,17.38,60105728,25764864,c1,23274947,15138752,0.65,333.93,,,,,,,,,,,,,,,,,,,,,,,256,4.74,PROFILE=a100_ocl CONFIGS=-DVX_CFG_NUM_LSU_LANES=32
+sgemm2,n256,gpgpusim,PASSED,,63.6,,,,,,,,,,,,,,,,,,,,4913654,7225344,1.47,,1,231211008,64 (threads regs cta_limit),2113536,552480,544288,8192,353556,0,7289,0,8388608,65536,41943040,0,262144,1585354,12306145,962,122161,202,317.27,256,,
