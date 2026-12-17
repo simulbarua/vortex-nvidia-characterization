@@ -113,7 +113,9 @@ def vortex_point(label):
     l1r, l1mr, l1mw = delta(4, 'core_sum.dcache.reqs'), delta(4, 'core_sum.dcache.miss_r'), delta(4, 'core_sum.dcache.miss_w')
     out['l1_accesses'] = l1r
     out['l1_misses'] = None if None in (l1mr, l1mw) else l1mr + l1mw
-    out['l1_bank_stalls'] = delta(4, 'core_sum.dcache.bank_st')
+    # bank_st is not monotonic in SimX (the 2-launch run can report fewer than the 1-launch run), so it is
+    # reported for the 2-launch run only, not as a per-launch difference
+    out['l1_bank_stalls_run'] = get(2, 4, 'core_sum.dcache.bank_st')
     # L2 (class 5, one line per cluster)
     out['l2_accesses'] = delta(5, 'core_sum.l2cache.reqs')
     m_r, m_w = delta(5, 'core_sum.l2cache.miss_r'), delta(5, 'core_sum.l2cache.miss_w')
@@ -199,8 +201,12 @@ def gpgpusim_point(label):
         a = blocks[1][0][-1].get('gpu_tot_sim_cycle')
         checks.append((f'gpgpusim {label}: 1-launch run equals launch 1 of the 2-launch run (cycles)',
                        a == k1.get('gpu_tot_sim_cycle'), f'{a} vs {k1.get("gpu_tot_sim_cycle")}'))
-    neg = [k for k in k2 if k in k1 and not PER_KERNEL.match(k) and k2[k] < k1[k]]
-    checks.append((f'gpgpusim {label}: cumulative counters do not decrease', not neg, ', '.join(neg[:8])))
+    used = ('gpu_tot_sim_cycle', 'gpgpu_n_tot_w_icount', 'gpu_tot_sim_insn', 'L1D_total_cache_accesses',
+            'L1D_total_cache_misses', 'L2_total_cache_accesses', 'L2_total_cache_misses', 'total_dram_reads',
+            'total_dram_writes', 'gpgpu_n_load_insn', 'gpgpu_n_store_insn', 'gpgpu_n_stall_shd_mem',
+            'gpu_stall_dramfull', 'gpu_stall_icnt2sh', 'ws_stall', 'ws_idle', 'ws_scoreboard')
+    neg = [k for k in used if k in k1 and k in k2 and k2[k] < k1[k]]
+    checks.append((f'gpgpusim {label}: counters used per launch do not decrease', not neg, ', '.join(neg[:8])))
 
     def delta(k):
         if PER_KERNEL.match(k):
