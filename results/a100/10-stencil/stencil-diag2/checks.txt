@@ -1,0 +1,7 @@
+OK   vortex cores8-t128 i1: cycles equal across classes [1, 5]  [c1=242902, c5=242902]
+OK   gpgpusim cores8-t128: counters used per launch do not decrease  []
+OK   gpgpusim cores8-t128: per-launch cycles = gpu_sim_cycle of the last launch  [30389.0 vs 30389.0]
+OK   vortex cores27-t128 i1: cycles equal across classes [1, 5]  [c1=243626, c5=243626]
+OK   gpgpusim cores27-t128: counters used per launch do not decrease  []
+OK   gpgpusim cores27-t128: per-launch cycles = gpu_sim_cycle of the last launch  [10550.0 vs 10550.0]
+OK   vortex onecore-lsu32-t128 i1: cycles equal across classes [1, 5]  [c1=493349, c5=493349]

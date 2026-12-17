@@ -8,6 +8,7 @@ Vortex runs 2-2.7x the instructions and 3.5-10x the memory operations and waits 
 
 | Run | What |
 |---|---|
+| `stencil-diag/`, `stencil-diag2/` | 128x128x16 diagnostics, 30 runs PASSED: not L2 contention; Vortex stops scaling at ~8 cores (1 core 5.3x, 108 cores 42.6x) (`stencil-diag/SUMMARY.md`) |
 | `stencil-full/` | 256x256x16 (8 MB, L2) and 256x256x96 (50 MB), 15 runs PASSED: Vortex 52.4x and 52.0x GPGPU-Sim's cycles; neither DRAM-bound (`SUMMARY.md`) |
 | `stencil-probe/` | 128x128x32 only, both simulators, 10 runs PASSED: Vortex 50.4x GPGPU-Sim's cycles per launch (`SUMMARY.md`) |
 
