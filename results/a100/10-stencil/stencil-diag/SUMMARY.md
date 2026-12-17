@@ -41,8 +41,8 @@ proportionally slower (core IPC 0.51 at 8, 0.17 at 27, 0.064 at 108), so the chi
 
 1. **L2 contention is ruled out as the cause.** Doubling the L2 banks gives 4%, quadrupling the L2 MSHRs
    gives nothing. The L2 runs at 4.3 requests/cycle against 64 banks.
-2. **The 430-630-cycle loads are queueing behind a chip-wide throughput ceiling that Vortex reaches at
-   ~8 cores.** At 1 core the same loads take 35 cycles. The ceiling scales with the number of memory
+2. **The 430-630-cycle loads come with a chip-wide ceiling that Vortex reaches at ~8 cores** (the
+   follow-up below shows the long loads are a symptom, and the ceiling is not in the memory path). At 1 core the same loads take 35 cycles. The ceiling scales with the number of memory
    requests, not with L2 size: 32 LSU lanes (fewer, wider requests, -38% L2 requests) halve the time at
    both 1 and 108 cores. Where exactly it sits in the shared core-to-L2-to-memory path (L2 input
    arbitration over 432 core ports, the L2 link, or DRAM) is not pinned down yet. Vortex's DRAM counter
