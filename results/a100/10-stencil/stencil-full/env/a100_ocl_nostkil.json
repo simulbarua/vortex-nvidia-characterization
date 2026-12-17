@@ -1,9 +1,0 @@
-{
-  "extends": "a100_ocl",
-  "core": {
-    "VX_CFG_LSU_STACK_INTERLEAVE_ENABLE": false
-  },
-  "sources": {
-    "LSU_STACK_INTERLEAVE_ENABLE": "Diagnostic only (Rodinia follow-up, 24 Nov 2026): a100_ocl with per-thread stacks left contiguous, to measure how much stack traffic costs"
-  }
-}
