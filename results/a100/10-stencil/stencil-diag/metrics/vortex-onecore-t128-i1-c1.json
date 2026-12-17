@@ -1,0 +1,36 @@
+{
+ "counters": {
+  "branches.divergent": 1764.0,
+  "branches.rate_pct": 1.0,
+  "branches.total": 131076.0,
+  "inst_mix.alu_pct": 59.0,
+  "inst_mix.fpu_pct": 6.0,
+  "inst_mix.lsu_pct": 23.0,
+  "inst_mix.sfu_pct": 12.0,
+  "memory.ifetch_lat": 6.39,
+  "memory.load_lat": 34.67,
+  "memory.loads": 5412744.0,
+  "memory.stores": 1369656.0,
+  "scheduler.idle_pct": 43.0,
+  "scheduler.occupancy": 63.8,
+  "scheduler.simt_util": 31.7,
+  "stalls.alu_pct": 0.0,
+  "stalls.fetch_pct": 0.0,
+  "stalls.fpu_pct": 0.0,
+  "stalls.ibuf_pct": 0.0,
+  "stalls.lsu_pct": 0.0,
+  "stalls.opds_pct": 2.0,
+  "stalls.scrb_pct": 73.0,
+  "stalls.sfu_pct": 0.0,
+  "total.IPC": 0.966,
+  "total.cycles": 968560.0,
+  "total.instrs": 935544.0
+ },
+ "row": {
+  "cycles": "968560",
+  "instrs": "935544",
+  "status": "PASSED",
+  "wall_s": "108"
+ },
+ "run": "vortex-onecore-t128-i1-c1"
+}
