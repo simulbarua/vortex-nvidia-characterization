@@ -5,3 +5,4 @@ repo            c7356b7-dirty
 vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
 gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
 host            Linux x86_64, 4 CPUs for docker
+DIAG-DONE 2026-12-17T17:02:30Z
