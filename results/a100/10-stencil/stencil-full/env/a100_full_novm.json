@@ -1,0 +1,18 @@
+{
+  "name": "a100_full_novm",
+  "extends": "a100",
+  "description": "CMPE214 full-chip test: the upstream a100 profile (108 cores) with tensor cores and virtual memory off.",
+  "core": {
+    "VX_CFG_EXT_TCU_ENABLE": false,
+    "VX_CFG_TCU_TF32_ENABLE": false,
+    "VX_CFG_TCU_INT8_ENABLE": false,
+    "VX_CFG_TCU_INT4_ENABLE": false,
+    "VX_CFG_TCU_SPARSE_ENABLE": false,
+    "VX_CFG_VM_ENABLE": false
+  },
+  "sources": {
+    "NUM_CORES": "Upstream a100 value (108), not overridden: the whole chip",
+    "EXT_TCU_ENABLE": "Off, as a100_ocl: OpenCL never uses the tensor cores, and SimX at ccf811e1 does not compile them without WGMMA",
+    "VM_ENABLE": "Off: GPGPU-Sim models no address translation, so like-for-like timing needs it off on Vortex too (REPORT.md section 8)"
+  }
+}
