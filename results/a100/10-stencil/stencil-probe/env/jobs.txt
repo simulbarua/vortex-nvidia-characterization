@@ -1,0 +1,10 @@
+vortex s128-t128-i1-c1 1 128 128 32 1 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i1-c4 4 128 128 32 1 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i1-c5 5 128 128 32 1 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i1-c7 7 128 128 32 1 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+gpgpusim s128-t128-i1 - 128 128 32 1 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i2-c1 1 128 128 32 2 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i2-c4 4 128 128 32 2 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i2-c5 5 128 128 32 2 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+vortex s128-t128-i2-c7 7 128 128 32 2 128 -i /work/bench/parboil/stencil/data/128x128x32.bin
+gpgpusim s128-t128-i2 - 128 128 32 2 128 -i /work/bench/parboil/stencil/data/128x128x32.bin

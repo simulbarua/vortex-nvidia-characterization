@@ -1,0 +1,11 @@
+date_utc        2026-12-17T04:13:26Z
+gpu             a100 (vortex a100_full_novm, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:latest sha256:5207d1d2b4b2f73082e0da6d6e19ba73e0674aba8f818e686ffc8ef6a98557b4
+repo            68a4051
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Linux x86_64, 4 CPUs for docker
+vortex profile  a100_full_novm
+gpgpu-sim cfg   gpus/a100/gpgpusim-full
+vortex classes  1 4 5 7
+iterations      1 2
