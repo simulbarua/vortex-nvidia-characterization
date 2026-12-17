@@ -268,6 +268,7 @@ int main(int argc, char** argv) {
 	CHECK_ERROR("clEnqueueReadBuffer")
 
   clStatus = clReleaseMemObject(d_A0);
+  clStatus = clReleaseMemObject(d_Anext);  // CMPE214: the port leaked this buffer, so the context (and Vortex's device) was never released and its PERF counters were never printed
 	clStatus = clReleaseKernel(clKernel);
 	clStatus = clReleaseProgram(clProgram);
 	clStatus = clReleaseCommandQueue(clCommandQueue);
