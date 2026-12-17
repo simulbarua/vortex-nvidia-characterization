@@ -1,0 +1,38 @@
+#!/bin/bash
+# One Parboil stencil run inside the container (experiments/10-stencil).
+#   stencil-one <outdir> <vortex|gpgpusim> <id> "<program options>" [vortex profiling class]
+# Vortex: PROFILE (Vortex profile, set by the driver), VORTEX_PROFILING=<class>. GPGPU-Sim: GS_CFG (config dir).
+# Writes <outdir>/raw/<id>/ (sim.log.gz, time.log, rc; GPGPU-Sim also the PTX) and <outdir>/rows/<id>.txt.
+# Resumable: a run whose row already says PASSED is skipped.
+set -uo pipefail
+OUT=$1; SIM=$2; ID=$3; OPTS=$4; CLASS=${5:-1}
+LIMIT=${TIME_LIMIT:-3600}
+A=/work/bench/parboil/stencil
+SRCS="main.cc args.c file.c gpu_info.c ocl.c parboil_opencl.c"
+d=$OUT/raw/$ID; row=$OUT/rows/$ID.txt
+mkdir -p "$OUT/raw" "$OUT/rows"
+if grep -q 'status=PASSED' "$row" 2>/dev/null; then echo "$SIM $ID: skipped (already PASSED)"; exit 0; fi
+t0=$(date +%s)
+if [ "$SIM" = vortex ]; then
+  # shellcheck disable=SC2086
+  VORTEX_PROFILING=$CLASS RUN_DIR=$d timeout "$LIMIT" vx-run "$A" "$OPTS" $SRCS > /dev/null 2>&1; rc=$?
+  echo "PROFILE=${PROFILE:-} VORTEX_PROFILING=$CLASS CONFIGS=${CONFIGS:-}" > "$d/configs.txt"
+else
+  # shellcheck disable=SC2086
+  RUN_DIR=$d timeout "$LIMIT" gs-run "$A" "$GS_CFG" "$OPTS" $SRCS > /dev/null 2>&1; rc=$?
+fi
+L=$d/sim.log
+# PASSED only if the program's own check ran, found no errors, and printed PASSED!
+if [ "$rc" = 0 ] && grep -q '^CHECK points=[0-9]* errors=0$' "$L" 2>/dev/null && grep -q '^PASSED!$' "$L"; then st=PASSED
+elif [ "$rc" = 124 ]; then st="FAILED(timeout ${LIMIT}s)"
+else st="FAILED(rc=$rc)"; fi
+if [ "$SIM" = vortex ]; then
+  sum=$(grep -o 'PERF: instrs=[0-9]*, cycles=[0-9]*' "$L" 2>/dev/null | tail -1 | sed 's/PERF: //; s/,//')
+else
+  sum="launches=$(grep -c '^kernel_name' "$L" 2>/dev/null) cycles=$(grep -oP 'gpu_tot_sim_cycle = \K\d+' "$L" 2>/dev/null | tail -1) warp_instrs=$(grep -oP 'gpgpu_n_tot_w_icount = \K\d+' "$L" 2>/dev/null | tail -1)"
+  rm -f "$d/stencil" "$d"/*.o
+fi
+echo "status=$st wall_s=$(( $(date +%s) - t0 )) $sum" > "$row"
+[ -f "$L" ] && gzip -f "$L"
+[ -f "$d/build.log" ] && gzip -f "$d/build.log"
+echo "$SIM $ID: $(cat "$row")"
