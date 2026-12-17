@@ -1,1 +1,0 @@
-status=FAILED(rc=1) wall_s=0 launches= cycles= warp_instrs=

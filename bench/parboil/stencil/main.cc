@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <parboil.h>
+#include "parboil.h"
 #include "file.h"
 #include "ocl.h"
 #include <math.h>
