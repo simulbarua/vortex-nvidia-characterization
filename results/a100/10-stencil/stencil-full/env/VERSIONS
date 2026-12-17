@@ -9,3 +9,4 @@ vortex profile  a100_full_novm
 gpgpu-sim cfg   gpus/a100/gpgpusim-full
 vortex classes  1 4 5 7
 iterations      1 2
+STENCIL-DONE 2026-12-17T07:01:08Z
