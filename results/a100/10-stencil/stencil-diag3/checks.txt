@@ -1,0 +1,8 @@
+OK   vortex c8-sock4-t128 i1: cycles equal across classes [1, 5]  [c1=653749, c5=653749]
+FAIL vortex c8-clu2-t128 i1: cycles equal across classes [1, 5]  []
+OK   vortex c8-link0-t128 i1: cycles equal across classes [1, 5]  [c1=241252, c5=241252]
+OK   vortex c8-mem64-t128 i1: cycles equal across classes [1, 5]  [c1=242896, c5=242896]
+OK   vortex sock4-t128 i1: cycles equal across classes [1]  [c1=268988]
+FAIL vortex clu4-t128 i1: cycles equal across classes [1]  []
+OK   vortex link0-t128 i1: cycles equal across classes [1]  [c1=256437]
+OK   vortex mem64-t128 i1: cycles equal across classes [1]  [c1=260433]

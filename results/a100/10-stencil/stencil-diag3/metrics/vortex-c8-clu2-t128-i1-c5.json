@@ -1,0 +1,8 @@
+{
+ "counters": {},
+ "row": {
+  "status": "FAILED(rc=2)",
+  "wall_s": "152"
+ },
+ "run": "vortex-c8-clu2-t128-i1-c5"
+}

@@ -66,3 +66,27 @@ proportionally slower (core IPC 0.51 at 8, 0.17 at 27, 0.064 at 108), so the chi
   profile says.
 - Next step to pin the ceiling: split the 108 cores into sockets/clusters (fewer L2 input ports) and
   fix or work around the DRAM counter.
+
+## Follow-up: where is the ceiling? (`stencil-diag3/`, 17 Dec)
+
+Vortex only, class 1 (and 5 at 8 cores). Same grid, one launch.
+
+| Change | 8 cores: cycles (load lat.) | 108 cores: cycles (load lat.) |
+|---|---:|---:|
+| base | 242,902 (83) | 259,784 (437) |
+| L2 link delay 61 -> 0 cycles | 241,252 (45) | 256,437 (344) |
+| DRAM channels 32 -> 64 | 242,896 (83) | 260,433 (438) |
+| 4 cores per socket (shared L1, 1/4 the L2 ports) | 653,749 (103) | 268,988 (399) |
+| 2 / 4 clusters | SimX hangs (issue timeout) | SimX hangs (issue timeout) |
+
+- **DRAM is ruled out** (2x channels: no change). With the L2 results above, so are L2 banks, L2 MSHRs and
+  the L2 link.
+- **Load latency does not set the run time.** Removing the L2 link cuts load latency 45% at 8 cores and
+  21% at 108, yet cycles move 1%. The 430-cycle loads are a symptom of warps waiting, not the cause.
+- Sharing L1s (4 cores per socket) costs 2.7x at 8 cores but only 3.5% at 108: at 108 cores the
+  memory path is not the limit at all.
+- Multi-cluster configs deadlock in SimX at ccf811e1 (`cluster*-core0 issue timeout` after 200K
+  cycles), so the cluster split could not be measured.
+- What remains: the ~240-260K-cycle floor from 8 to 108 cores is insensitive to every memory-side
+  resource tried and moves only with the LSU width (8 -> 32 lanes halves it). The next step would be a
+  SimX cycle trace of one core at 108 cores (heavy: GBs of trace) to see what its warps wait on.

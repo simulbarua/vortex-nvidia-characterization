@@ -1,0 +1,23 @@
+{
+ "counters": {
+  "core_max.l2cache.evicts": 0.0,
+  "core_max.l2cache.hit_pct": 88.0,
+  "core_max.l2cache.miss_r": 43042.0,
+  "core_max.l2cache.miss_w": 52467.0,
+  "core_max.l2cache.reqs": 524486.0,
+  "core_sum.l2cache.evicts": 0.0,
+  "core_sum.l2cache.miss_r": 43042.0,
+  "core_sum.l2cache.miss_w": 52467.0,
+  "core_sum.l2cache.reqs": 524486.0,
+  "total.IPC": 4.101,
+  "total.cycles": 241252.0,
+  "total.instrs": 989304.0
+ },
+ "row": {
+  "cycles": "241252",
+  "instrs": "989304",
+  "status": "PASSED",
+  "wall_s": "135"
+ },
+ "run": "vortex-c8-link0-t128-i1-c5"
+}
