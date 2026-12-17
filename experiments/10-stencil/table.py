@@ -10,11 +10,13 @@ Reads raw/<run>/sim.log.gz and rows/<run>.txt, and writes
   checks.txt           consistency checks (must all say OK before the numbers are used).
 and prints the comparison table (markdown with --md).
 
-Per launch = the second kernel launch alone:
+Per launch = the second kernel launch alone (points run with ITERS="1 2"):
   Vortex     run with 2 launches minus run with 1 launch (counters are cumulative over the run);
              one run per counter class (1 core, 4 L1, 5 L2, 7 DRAM), cycles must agree.
   GPGPU-Sim  in the 2-launch run, stats after launch 2 minus stats after launch 1 (cumulative counters);
              the 1-launch run must equal launch 1 of the 2-launch run (checked).
+Points run with ITERS=1 only report the one launch, set-up included (column per_launch says which);
+at 128x128x32 that launch was 2.6% (Vortex) and 1.9% (GPGPU-Sim) above the 2-1 difference.
 Ratios that Vortex prints only as whole-run percentages (stall breakdown, occupancy, SIMT use) are taken
 from the 2-launch run and marked "_run".
 """
@@ -90,20 +92,26 @@ def vortex_point(label):
     if not runs:
         return None
     st = [r.get('status', 'MISSING') for _, r in runs.values()]
-    out['status'] = 'PASSED' if all(s == 'PASSED' for s in st) and len(runs) % 2 == 0 else 'INCOMPLETE/FAILED'
+    two = any(i == 2 for i, _ in runs)
+    out['per_launch'] = '2-1 launches' if two else '1 launch (includes set-up)'
+    out['status'] = 'PASSED' if all(s == 'PASSED' for s in st) and (len(runs) % 2 == 0 or not two) else 'INCOMPLETE/FAILED'
     out['runs'] = len(runs)
     out['wall_s_max'] = max(int(r.get('wall_s', 0)) for _, r in runs.values())
-    for it in (1, 2):
+    for it in ((1, 2) if any(i == 2 for i, _ in runs) else (1,)):
         cyc = {c: d.get('total.cycles') for (i, c), (d, _) in runs.items() if i == it}
         vals = set(v for v in cyc.values() if v is not None)
         checks.append((f'vortex {label} i{it}: cycles equal across classes {sorted(cyc)}',
                        len(vals) == 1, ', '.join(f'c{c}={v:.0f}' for c, v in sorted(cyc.items()) if v is not None)))
 
     def get(it, c, k):
+        if it == 2 and not two:
+            it = 1                      # whole-run values: the only run there is
         r = runs.get((it, c))
         return r[0].get(k) if r else None
 
     def delta(c, k):
+        if not two:
+            return get(1, c, k)
         a, b = get(1, c, k), get(2, c, k)
         return None if a is None or b is None else b - a
 
@@ -187,17 +195,19 @@ def gpgpusim_point(label):
         bl = [gs_counters(b) for b in gs_blocks(t)]
         json.dump({'run': run, 'row': row(run), 'per_launch_block': bl}, open(f'{root}/metrics/{run}.json', 'w'), indent=1, sort_keys=True)
         blocks[it] = (bl, row(run))
-    if 2 not in blocks:
+    if not blocks:
         return None
-    b2, r2 = blocks[2]
+    two = 2 in blocks
+    b2, r2 = blocks[2 if two else 1]
     st = [r.get('status', 'MISSING') for _, r in blocks.values()]
-    out['status'] = 'PASSED' if all(s == 'PASSED' for s in st) and len(b2) == 2 else 'INCOMPLETE/FAILED'
+    out['per_launch'] = '2-1 launches' if two else '1 launch (includes set-up)'
+    out['status'] = 'PASSED' if all(s == 'PASSED' for s in st) and len(b2) == (2 if two else 1) else 'INCOMPLETE/FAILED'
     out['runs'] = len(blocks)
     out['wall_s_max'] = max(int(r.get('wall_s', 0)) for _, r in blocks.values())
-    if len(b2) < 2:
+    if len(b2) < (2 if two else 1):
         return out
-    k1, k2 = b2[0], b2[1]
-    if 1 in blocks and blocks[1][0]:
+    k1, k2 = (b2[0], b2[1]) if two else ({}, b2[0])
+    if two and 1 in blocks and blocks[1][0]:
         a = blocks[1][0][-1].get('gpu_tot_sim_cycle')
         checks.append((f'gpgpusim {label}: 1-launch run equals launch 1 of the 2-launch run (cycles)',
                        a == k1.get('gpu_tot_sim_cycle'), f'{a} vs {k1.get("gpu_tot_sim_cycle")}'))
@@ -211,10 +221,12 @@ def gpgpusim_point(label):
     def delta(k):
         if PER_KERNEL.match(k):
             return k2.get(k)
+        if not two:
+            return k2.get(k)
         return None if k not in k1 or k not in k2 else k2[k] - k1[k]
 
     out['cycles'] = delta('gpu_tot_sim_cycle')
-    checks.append((f'gpgpusim {label}: per-launch cycles = gpu_sim_cycle of launch 2',
+    checks.append((f'gpgpusim {label}: per-launch cycles = gpu_sim_cycle of the last launch',
                    out['cycles'] == k2.get('gpu_sim_cycle'), f'{out["cycles"]} vs {k2.get("gpu_sim_cycle")}'))
     out['warp_instrs'] = delta('gpgpu_n_tot_w_icount')
     out['thread_instrs'] = delta('gpu_tot_sim_insn')
@@ -281,7 +293,7 @@ if not os.path.exists(pf):
     sys.exit(f'no {pf}')
 for line in open(pf):
     f = line.split()
-    if len(f) == 5:
+    if len(f) >= 5:
         points.append({'label': f'{f[0]}-t{f[4]}', 'nx': int(f[1]), 'ny': int(f[2]), 'nz': int(f[3]), 'tx': int(f[4])})
 
 rows = []
