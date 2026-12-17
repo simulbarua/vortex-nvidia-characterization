@@ -3,4 +3,7 @@ OK   vortex m256-t128 i2: cycles equal across classes [1, 4, 5, 7]  [c1=1902055,
 OK   gpgpusim m256-t128: 1-launch run equals launch 1 of the 2-launch run (cycles)  [18376.0 vs 18376.0]
 OK   gpgpusim m256-t128: counters used per launch do not decrease  []
 OK   gpgpusim m256-t128: per-launch cycles = gpu_sim_cycle of the last launch  [18050.0 vs 18050.0]
-FAIL vortex l256-t128 i1: cycles equal across classes [1, 4, 5, 7]  []
+OK   vortex l256-t128 i1: cycles equal across classes [1, 4, 5, 7]  [c1=6251838, c4=6251838, c5=6251838, c7=6251838]
+OK   vortex l256-t128: DRAM bytes / algorithm bytes plausible (VX_MEM_BYTES=64)  [2.07]
+OK   gpgpusim l256-t128: counters used per launch do not decrease  []
+OK   gpgpusim l256-t128: per-launch cycles = gpu_sim_cycle of the last launch  [120145.0 vs 120145.0]

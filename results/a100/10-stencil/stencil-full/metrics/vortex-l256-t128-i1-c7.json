@@ -1,5 +1,27 @@
 {
- "counters": {},
- "row": {},
+ "counters": {
+  "core_max.coalescer.misses": 61894.0,
+  "core_max.lmem.bank_stalls": 0.0,
+  "core_max.lmem.reqs": 0.0,
+  "core_max.lmem.utility_pct": 0.0,
+  "core_sum.coalescer.misses": 5181092.0,
+  "core_sum.lmem.bank_stalls": 0.0,
+  "core_sum.lmem.reqs": 0.0,
+  "memory.bank_st": 1337.0,
+  "memory.lat": 42.3,
+  "memory.r": 555162.0,
+  "memory.reqs": 1600825.0,
+  "memory.utility_pct": 100.0,
+  "memory.w": 1045663.0,
+  "total.IPC": 4.143,
+  "total.cycles": 6251838.0,
+  "total.instrs": 25899240.0
+ },
+ "row": {
+  "cycles": "6251838",
+  "instrs": "25899240",
+  "status": "PASSED",
+  "wall_s": "19450"
+ },
  "run": "vortex-l256-t128-i1-c7"
 }

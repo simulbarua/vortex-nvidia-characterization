@@ -61,5 +61,4 @@ python3 experiments/10-stencil/table.py results/a100/10-stencil/stencil-<date> -
 - Raw logs are kept, gzipped (`raw/<run>/sim.log.gz`), so the table can be recomputed and audited.
 - Other work-group sizes: add points with another `tx` (e.g. `m256 256 256 32 64`).
 
-**Not yet run.** The scaffolding was tested without the simulators: the host and check on CPU OpenCL
-(PASSED; a deliberately wrong kernel FAILS), and `table.py` on synthetic logs in both simulators' formats.
+**Results:** `results/a100/10-stencil/` (`stencil-probe`, `stencil-full`; 25 runs, all PASSED).

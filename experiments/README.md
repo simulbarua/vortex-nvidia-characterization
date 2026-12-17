@@ -18,7 +18,7 @@ the results of each GPU are summarised in `results/<gpu>/<experiment>/README.md`
 | 07 | `07-dram/run-bw`, `run-rodinia` | DRAM bandwidth (TLB, VM off); DRAM-sized Rodinia inputs | ~1.5 h; ~10 h (GPGPU-Sim BFS 2M) |
 | 08 | `08-sweep/run` | one-setting sensitivity sweep, both simulators (`table.py`, `compare.py`) | ~6 h (421 runs) |
 | 09 | `09-gemm/run` | SGEMM naive and tiled, N=128-512, both simulators; Vortex lane and barrier variants (`table.py`) | ~20 min (N≤256, 4 CPUs); N=512 ~1 h |
-| 10 | `10-stencil/run` | Parboil stencil on the full chip (108 SMs/cores), VM off, MSHRs matched; all metrics per launch (`table.py`) | not yet run |
+| 10 | `10-stencil/run` | Parboil stencil on the full chip (108 SMs/cores), VM off, MSHRs matched; all metrics per launch (`table.py`) | Vortex runs 26 min (4 MB grid) to 5.3 h (50 MB), 4 CPUs |
 
 Examples:
 

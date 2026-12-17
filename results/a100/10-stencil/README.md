@@ -2,8 +2,13 @@
 
 How to run: `experiments/10-stencil/README.md`.
 
+**Result.** Vortex takes 50-52x GPGPU-Sim's cycles at every size (4, 8 and 50 MB grids), at about 11 GB/s and
+11 GFLOP/s against 560-610 GB/s and 530-570 GFLOP/s. Both machines are full (47-64 resident warps per SM);
+Vortex runs 2-2.7x the instructions and 3.5-10x the memory operations and waits on 430-630-cycle loads.
+
 | Run | What |
 |---|---|
+| `stencil-full/` | 256x256x16 (8 MB, L2) and 256x256x96 (50 MB), 15 runs PASSED: Vortex 52.4x and 52.0x GPGPU-Sim's cycles; neither DRAM-bound (`SUMMARY.md`) |
 | `stencil-probe/` | 128x128x32 only, both simulators, 10 runs PASSED: Vortex 50.4x GPGPU-Sim's cycles per launch (`SUMMARY.md`) |
 
 Each run folder: `SUMMARY.md` (write-up), `results.csv` (per-launch metrics, one row per simulator and point),
