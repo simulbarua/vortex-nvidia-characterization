@@ -1,0 +1,6 @@
+patching file sim/simx/core.cpp
+patching file sim/simx/instr_trace.h
+vx-run: stencil rc=0 (/trace/run-c8)
+PERF: instrs=989304, cycles=242902, IPC=4.073
+CHECK points=262144 errors=0
+PASSED!

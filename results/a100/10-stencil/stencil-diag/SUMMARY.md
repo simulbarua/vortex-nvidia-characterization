@@ -90,3 +90,10 @@ Vortex only, class 1 (and 5 at 8 cores). Same grid, one launch.
 - What remains: the ~240-260K-cycle floor from 8 to 108 cores is insensitive to every memory-side
   resource tried and moves only with the LSU width (8 -> 32 lanes halves it). The next step would be a
   SimX cycle trace of one core at 108 cores (heavy: GBs of trace) to see what its warps wait on.
+
+## Resolved by the commit trace (`../stencil-trace/`)
+
+The ceiling is a hot spot on **one global address**: before each work-group batch every warp's start-up
+code copies 4 launch-argument words into the same global variable. That is 28,224 stores at any core
+count, serialized at one every ~8.4 cycles chip-wide = ~237K cycles, the 8-to-108-core floor. Details and
+numbers in `../stencil-trace/README.md`. Not L2 capacity, banks, MSHRs, link or DRAM.
