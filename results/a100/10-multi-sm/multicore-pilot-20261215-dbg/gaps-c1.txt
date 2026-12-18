@@ -1,0 +1,19 @@
+results/multicore-pilot-20261215-dbg/triad32k-r2-c1/sim.log.gz: 190208 instructions, 64 warps, 93.3 cycles from one fetch to the next
+time until the next fetch, by unit of the instruction just fetched: ALU 74.5%, LSU 20.4%, SFU 5.0%, FPU 0.1%
+PC           unit    count  to next fetch  fetch to issue  issue to commit  share  instruction
+0x80000358   ALU      3072          887.4           874.3             13.0  15.4%  JALR x0, x1, 0x0
+0x800002a4   ALU      2048          629.1           615.9             13.1   7.3%  JALR x0, x1, 0x0
+0x800000f0   ALU      1024          792.6           780.4             12.1   4.6%  JALR x0, x1, 0x0
+0x80000344   ALU      3072          257.6           697.3             12.1   4.5%  ADDI x10, x10, 0x10
+0x80000248   ALU      2048          381.1           366.8             14.2   4.4%  BEQ x14, x0, 0x34
+0x800003d0   ALU      2048          366.1           351.6             14.4   4.2%  JAL x0, 0xfffffe60
+0x800000a0   ALU      1024          714.3           700.7             13.6   4.1%  BEQ x14, x0, 0x34
+0x8000034c   LSU      3072          235.7           775.4             72.6   4.1%  SW x11, x13, 0x4
+0x800003c4   ALU      2048          312.4           300.0             12.3   3.6%  JAL x1, 0xffffff64
+0x80000290   LSU      2048          297.7           608.0            256.5   3.4%  FLW f14, x12, 0x0
+0x80000244   ALU      2048          291.5           639.2             12.2   3.4%  ADDI x13, x0, 0x0
+0x800002a0   LSU      2048          279.9           894.0             52.4   3.2%  FSW x11, f15, 0x0
+0x8000026c   ALU      2048          266.5           284.8             17.1   3.1%  MULHU x13, x14, x13
+0x8000008c   ALU      1024          477.2           986.2             12.1   2.8%  AUIPC x14, 0x1000
+0x80000370   ALU      1024          443.1           429.1             14.0   2.6%  JAL x0, 0xfffffd0c
+0x80000364   ALU      1024          419.3           407.0             12.2   2.4%  JAL x1, 0xffffffc4

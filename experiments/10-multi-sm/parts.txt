@@ -1,0 +1,23 @@
+# Parts of the multi-SM experiment: one line per run folder.
+# part | settings table | programs table | set-up code | barrier() | Vortex runtime environment | recorded run (results/a100/...)
+# settings/programs tables are in tables/. set-up code: shipped, or patched = bench/libs/kernel_main.nostore.c.
+# barrier(): shipped, or inl = bench/libs/kernel-riscv64-barrier-opt2.bc. "-" = none.
+pilot|pilot-knobs.txt|pilot-points.txt|shipped|shipped|-|10-multi-sm/multicore-pilot-20261215
+pilot-patched|kfix-knobs.txt|pilot-points.txt|patched|shipped|-|10-multi-sm/multicore-pilot-20261215-kfix
+pilot-l2|l2-knobs.txt|l2-points.txt|shipped|shipped|-|10-multi-sm/multicore-pilot-20261215-l2
+pilot-ports|ports-knobs.txt|ports-points.txt|shipped|shipped|-|10-multi-sm/multicore-pilot-20261215-ports
+pilot-novm|novm-knobs.txt|novm-points.txt|shipped|shipped|-|10-multi-sm/multicore-pilot-20261215-novm
+pilot-loaded|loaded-knobs.txt|loaded-points.txt|shipped|shipped|-|10-multi-sm/multicore-pilot-20261215-loaded
+scaling|full-scaling-knobs.txt|full-scaling-points.txt|shipped|shipped|-|10-multi-sm/multicore-full-20261215-scaling
+scaling-patched|kfix-knobs.txt|full-scaling-points.txt|patched|shipped|-|10-multi-sm/multicore-full-20261215-scaling-kfix
+barrier-patched|kfix-knobs.txt|full-baropt-points.txt|patched|inl|-|10-multi-sm/multicore-full-20261215-baropt-kfix
+loaded-patched|full-loaded-knobs.txt|full-loaded-points.txt|patched|shipped|-|10-multi-sm/multicore-full-20261215-loaded-kfix
+loaded-smoke|full-smoke-knobs.txt|full-smoke-points.txt|patched|shipped|-|10-multi-sm/multicore-full-20261215-smoke
+bfs-small|kfix-knobs.txt|bfsdbg-points.txt|patched|shipped|-|10-multi-sm/multicore-bfsdbg-20261216
+bfs-novm|kfix-novm-knobs.txt|bfsnovm-points.txt|patched|shipped|-|10-multi-sm/multicore-bfsdbg-20261216-novm
+bfs-novm-large|kfix-novm-c1c8-knobs.txt|bfsnovm262k-points.txt|patched|shipped|-|10-multi-sm/multicore-bfsdbg-20261216-novm262k
+bfs-tlb|bfstlb-knobs.txt|bfstlb-points.txt|patched|shipped|-|10-multi-sm/multicore-bfsdbg-20261216-tlb
+tlb-bfs-large|tlb2-bfs-knobs.txt|tlb2-bfs-points.txt|patched|shipped|-|10-multi-sm/multicore-tlb2-20261216-bfs
+tlb-gaussian|tlb2-gaussian-knobs.txt|tlb2-gaussian-points.txt|patched|shipped|-|10-multi-sm/multicore-tlb2-20261216-gaussian
+triad16|chk-triadn-knobs.txt|chk-triadn-points.txt|patched|shipped|-|10-multi-sm/multicore-chk-20261216-triadn
+megapages|chk-mega-knobs.txt|chk-mega-points.txt|patched|shipped|VORTEX_VM_MEGAPAGE_HEAP=1|10-multi-sm/multicore-chk-20261216-mega

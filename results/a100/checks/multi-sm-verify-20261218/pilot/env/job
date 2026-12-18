@@ -1,0 +1,23 @@
+#!/bin/bash
+# One multi-SM job on the host (called by experiments/10-multi-sm/run with one jobs.txt line; needs
+# the environment that run exports). Skips the job if its row already says PASSED.
+# VX_LIB: another POCL kernel library. VX_KMAIN: another kernel set-up source (POCL's Vortex device
+# compiles kernel_main.c into every kernel). VX_ENV: "NAME=value ..." for the Vortex runtime.
+set -uo pipefail
+IFS='|' read -r min id sim kind vx prof gcfg app opts srcs <<< "$1"
+grep -q 'status=PASSED' "$OUT/rows/$id.txt" 2>/dev/null && { echo "skip $id (passed)"; exit 0; }
+POCL_KMAIN=/opt/vortex-tools/pocl/share/pocl/vortex/kernel_main.c
+a=(--name "ms-$GPU-$id" -e TIME_LIMIT="${TIME_LIMIT:-28800}")
+if [ "$sim" = vortex ]; then
+  a+=(-e "VXCFG=$vx")
+  [ -n "${VX_LIB:-}" ] && a+=(-v "$REPO/$VX_LIB:$POCL_LIB:ro")
+  [ -n "${VX_KMAIN:-}" ] && a+=(-v "$REPO/$VX_KMAIN:$POCL_KMAIN:ro")
+  [ -n "$prof" ] && a+=(-e "PROFILE=$prof")
+  for e in ${VX_ENV:-}; do a+=(-e "$e"); done
+else
+  a+=(-e "GS_CFG=$gcfg")
+fi
+echo "start $id $(date -u +%T)"
+# shellcheck disable=SC2086
+drun "${a[@]}" "$IMAGE" /work/experiments/common/sweep-one "$W" "$sim" "$app" "$id" "$opts" $srcs
+echo "end $id rc=$? $(date -u +%T) $(cat "$OUT/rows/$id.txt" 2>/dev/null)"

@@ -1,0 +1,5 @@
+c1|both|||
+c2|both|NUM_CORES=2||gpgpu_n_clusters=2
+c4|both|NUM_CORES=4||gpgpu_n_clusters=4
+c8|both|NUM_CORES=8||gpgpu_n_clusters=8
+c4-mshr16|vx|NUM_CORES=4,DCACHE_MSHR_SIZE=16||

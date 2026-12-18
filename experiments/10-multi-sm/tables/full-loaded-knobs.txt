@@ -1,0 +1,6 @@
+c1-ch32|both|DCACHE_MSHR_SIZE=16|a100_ocl_novm|
+c8-ch32|both|NUM_CORES=8,DCACHE_MSHR_SIZE=16|a100_ocl_novm|gpgpu_n_clusters=8
+c8-ch8|both|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=8|a100_ocl_novm|gpgpu_n_clusters=8;gpgpu_n_mem=8;gpgpu_cache:dl2=S:1024:128:20,F:B:m:L:X,A:32:4,32:0,32
+c8-ch4|both|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=4|a100_ocl_novm|gpgpu_n_clusters=8;gpgpu_n_mem=4;gpgpu_cache:dl2=S:2048:128:20,F:B:m:L:X,A:32:4,32:0,32
+c8-ch2|both|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=2|a100_ocl_novm|gpgpu_n_clusters=8;gpgpu_n_mem=2;gpgpu_cache:dl2=S:4096:128:20,F:B:m:L:X,A:32:4,32:0,32
+c8-ch1|both|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=1|a100_ocl_novm|gpgpu_n_clusters=8;gpgpu_n_mem=1;gpgpu_cache:dl2=S:8192:128:20,F:B:m:L:X,A:32:4,32:0,32

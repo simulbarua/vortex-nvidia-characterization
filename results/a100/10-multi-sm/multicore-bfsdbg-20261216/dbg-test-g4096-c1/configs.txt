@@ -1,0 +1,1 @@
+PROFILE=a100_ocl CONFIGS= DEBUG=3 OPTS=/work/rodinia/bfs/graph4096.txt KEEP=-pipeline (schedule|issue|commit):|^DEBUG Instr|l2cache-bank[0-9]+ core-req|dcache[0-9]+-bank[0-9]+ writethrough|-lsu mem-req|^PERF|^[Pp]assed|PASSED|FAILED

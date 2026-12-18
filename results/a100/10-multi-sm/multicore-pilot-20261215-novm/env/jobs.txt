@@ -1,0 +1,9 @@
+5|vx-bfs-g65536-c2-novm|vortex|run|NUM_CORES=2|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c4-novm|vortex|run|NUM_CORES=4|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c8-novm|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+2|vx-triad-1m-r2-c2-novm|vortex|run|NUM_CORES=2|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c4-novm|vortex|run|NUM_CORES=4|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c8-novm|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+1|vx-triad-1m-r1-c2-novm|vortex|run|NUM_CORES=2|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c4-novm|vortex|run|NUM_CORES=4|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c8-novm|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc

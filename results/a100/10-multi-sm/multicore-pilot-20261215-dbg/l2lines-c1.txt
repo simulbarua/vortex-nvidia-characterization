@@ -1,0 +1,8 @@
+results/multicore-pilot-20261215-dbg/triad32k-r2-c1/sim.log.gz: 199520 L2 requests over 306772 cycles (0.65 per cycle), 64 banks used
+  ST line 0x80001000 bank 32: 98278 requests (49.3% of all), 0.35 per cycle while active
+  ST line 0x1ff801f80 bank 48: 224 requests (0.1% of all), 0.00 per cycle while active
+  ST line 0x1ff801f00 bank 49: 224 requests (0.1% of all), 0.00 per cycle while active
+  ST line 0x1ff642680 bank 63: 224 requests (0.1% of all), 0.00 per cycle while active
+  ST line 0x1ff642600 bank 62: 224 requests (0.1% of all), 0.00 per cycle while active
+  ST line 0x1ff3c3080 bank 24: 224 requests (0.1% of all), 0.00 per cycle while active
+  busiest bank 32: 100030 requests (50.1%); median bank: 1746

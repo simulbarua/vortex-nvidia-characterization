@@ -1,0 +1,21 @@
+#!/bin/bash
+# One Vortex run with the SimX debug log on (inside the container).
+#   vx-debuglog <outdir> <id> <app-dir> "<program options>" [host sources...]
+# VXCFG="NAME=v,..." as in sweep-one. DEBUG_LEVEL (default 3) picks the log level:
+# 3 prints every issue, commit, LSU request and response with its cycle.
+# The log is written inside the container (it is large) and stored gzipped:
+#   <outdir>/<id>/sim.log.gz, perf.txt (PERF lines), configs.txt, rc
+set -uo pipefail
+OUT=$1; ID=$2; APP=$3; OPTS=$4; shift 4; SRCS=("$@")
+CONFIGS=$(echo "${VXCFG:-}" | tr ',' '\n' | sed '/^$/d; s/^/-DVX_CFG_/' | tr '\n' ' ')
+export CONFIGS DEBUG=${DEBUG_LEVEL:-3}
+d=/tmp/dbg-$ID; o=$OUT/$ID; mkdir -p "$o"
+VORTEX_PROFILING=1 RUN_DIR=$d vx-run "$APP" "$OPTS" "${SRCS[@]}" > /dev/null 2>&1; rc=$?
+echo "$rc" > "$o/rc"
+echo "PROFILE=${PROFILE:-a100_ocl} CONFIGS=$CONFIGS DEBUG=$DEBUG OPTS=$OPTS" > "$o/configs.txt"
+grep -a '^PERF' "$d/sim.log" > "$o/perf.txt"
+grep -a -i -E '^passed!?$|PASSED|FAILED' "$d/sim.log" | tail -1 >> "$o/perf.txt"
+[ $rc -ne 0 ] && tail -30 "$d/build.log" > "$o/build-tail.txt" 2>/dev/null
+wc -l < "$d/sim.log" > "$o/lines.txt"
+gzip -1 -c "$d/sim.log" > "$o/sim.log.gz"
+echo "vx-debuglog $ID rc=$rc lines=$(cat "$o/lines.txt")"

@@ -1,0 +1,8 @@
+60|vx-triadn-32m-r2-c8-ch32|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-c8-ch32|gpgpusim|run|||/work/results/multicore-pilot-20261215-loaded/configs/c8-ch32|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|vx-triadn-32m-r2-c8-ch2|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=2|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+60|gs-triadn-32m-r2-c8-ch2|gpgpusim|run|||/work/results/multicore-pilot-20261215-loaded/configs/c8-ch2|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc
+40|vx-triadn-32m-c8-ch32|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-c8-ch32|gpgpusim|run|||/work/results/multicore-pilot-20261215-loaded/configs/c8-ch32|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|vx-triadn-32m-c8-ch2|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=2|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc
+40|gs-triadn-32m-c8-ch2|gpgpusim|run|||/work/results/multicore-pilot-20261215-loaded/configs/c8-ch2|/work/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc

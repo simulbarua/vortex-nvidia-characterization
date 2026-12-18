@@ -1,0 +1,4 @@
+gaussian-s256|/work/bench/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp|60|50
+bfs-g262144|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph262144.txt|main.cc|50|20
+nw-n2048|/work/bench/rodinia/nw|-n 2048 -p 10|main.cc|30|35
+gaussian-s128|/work/bench/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp|8|6

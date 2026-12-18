@@ -1,0 +1,14 @@
+results/multicore-bfsdbg-20261216/dbg-bfs32k-c8/sim.log.gz: 1342361 L2 requests over 548917 cycles (2.45 per cycle), 64 banks used
+  ST line 0x10169000 bank 30: 19017 requests (1.4% of all), 0.04 per cycle while active
+  ST line 0x80001000 bank 32: 961 requests (0.1% of all), 0.02 per cycle while active
+  ST line 0x1013f680 bank 56: 359 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013fc80 bank 44: 359 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013cd80 bank 15: 357 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013ee80 bank 8: 353 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013a800 bank 7: 352 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x10139b00 bank 32: 351 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013d400 bank 60: 350 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x10140e00 bank 54: 350 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013ac00 bank 15: 348 requests (0.0% of all), 0.00 per cycle while active
+  ST line 0x1013b080 bank 54: 347 requests (0.0% of all), 0.00 per cycle while active
+  busiest bank 30: 38618 requests (2.9%); median bank: 20761

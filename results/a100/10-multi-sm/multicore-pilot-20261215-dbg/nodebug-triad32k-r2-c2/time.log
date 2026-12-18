@@ -1,0 +1,23 @@
+	Command being timed: "make -s run-simx ROOT_DIR=/opt/vortex/build CONFIGS=-DVX_CFG_NUM_CORES=2 OCL_ICD_VENDORS=/opt/vortex-tools/pocl/etc/OpenCL/vendors OPTS=-k triad -n 32768 -l 256 -r 2"
+	User time (seconds): 181.30
+	System time (seconds): 11.29
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:16.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 468640
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 24343
+	Minor (reclaiming a frame) page faults: 3809070
+	Voluntary context switches: 91693
+	Involuntary context switches: 4654
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 285472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

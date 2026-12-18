@@ -1,0 +1,71 @@
+#!/bin/bash
+# Multi-SM runs: the same OpenCL programs on 1, 2, 4 and 8 cores (SMs) of both simulators.
+# Vortex: -DVX_CFG_NUM_CORES=N on the matched profile. GPGPU-Sim: the matched config with
+# -gpgpu_n_clusters N. The L2 and DRAM keep their full-chip values and are shared by all cores.
+# A part is one line of parts.txt: a settings table, a programs table and the Vortex software used.
+#   experiments/10-multi-sm/run [--gpu <gpu>] <part> [name]   results/<gpu>/10-multi-sm/<name>/ (default <part>-<UTC date>)
+#   experiments/10-multi-sm/run                               list the parts
+#   FILTER=<regex> ...   only job lines matching the regex (e.g. '\|vx-triad-1m-r[12]-c[18]\|')
+#   DRY=1 ...            write jobs.txt and the GPGPU-Sim configs, run nothing
+#   PAR=<n> (8), TIME_LIMIT=<s> per run (28800)
+# Rerunning with the same name skips jobs whose row already says PASSED, so a rerun retries only
+# the failures. (On a Mac with Colima a few runs can end with an empty log; run the part twice.)
+#   python3 experiments/10-multi-sm/table.py results/<gpu>/10-multi-sm/<name>   cycles, speed-up, warm launches
+# Recorded runs (15-16 Dec 2026): last column of parts.txt; findings in
+# results/a100/10-multi-sm/multicore-pilot-20261215/SUMMARY.md.
+source "$(dirname "$0")/../common/env.sh"
+T=$HERE/tables; PART=${1:-}
+row=$(grep -v -E '^[[:space:]]*(#|$)' "$HERE/parts.txt" | awk -F'|' -v p="$PART" '$1==p')
+if [ -z "$row" ]; then
+  echo "usage: experiments/10-multi-sm/run [--gpu <gpu>] <part> [name]; parts:" >&2
+  grep -v -E '^[[:space:]]*(#|$)' "$HERE/parts.txt" | cut -d'|' -f1 | sed 's/^/  /' >&2; exit 2
+fi
+IFS='|' read -r _ kf pf kmain lib vxenv _ <<< "$row"
+NAME=${2:-$PART-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+VX_KMAIN=; [ "$kmain" = patched ] && VX_KMAIN=bench/libs/kernel_main.nostore.c
+VX_LIB=;   [ "$lib" = inl ] && VX_LIB=$BARRIER_LIB
+VX_ENV=;   [ "$vxenv" != - ] && VX_ENV=$vxenv
+mkdir -p "$OUT/env" "$OUT/configs" "$OUT/rows" "$OUT/raw" logs
+# setting | applies to (both/vx/gs) | Vortex -DVX_CFG_ overrides | Vortex profile | GPGPU-Sim edits
+KNOBS=$(grep -v -E '^[[:space:]]*(#|$)' "$T/$kf")
+# program | app dir | program options | host sources | minutes Vortex | minutes GPGPU-Sim (for ordering)
+POINTS=$(grep -v -E '^[[:space:]]*(#|$)' "$T/$pf")
+
+# GPGPU-Sim config per setting: the matched config with the setting's lines replaced
+while IFS='|' read -r k sc vx prof gs; do
+  [ -n "$gs" ] || continue
+  c=$OUT/configs/$k; mkdir -p "$c"; cp "$GDIR"/gpgpusim/* "$c/"
+  IFS=';' read -ra eds <<< "$gs"
+  for e in "${eds[@]}"; do
+    n=${e%%=*}; v=${e#*=}
+    grep -q -E "^-${n}( |\$)" "$c/gpgpusim.config" || { echo "no -$n in $GDIR/gpgpusim/gpgpusim.config" >&2; exit 1; }
+    sed -i.bak -E "s#^-${n}( .*)?\$#-${n} ${v}#" "$c/gpgpusim.config" && rm -f "$c/gpgpusim.config.bak"
+  done
+  echo "# multi-SM setting $k: $gs" >> "$c/gpgpusim.config"
+done <<< "$KNOBS"
+
+# jobs: minutes | id | sim | kind | Vortex overrides | Vortex profile | GPGPU-Sim config | app | options | sources
+J=$OUT/env/jobs.txt; : > "$J.tmp"
+gscfg() { [ -d "$OUT/configs/$1" ] && echo "$W/configs/$1" || echo "$GS_CFG"; }
+while IFS='|' read -r k sc vx prof gs; do
+  while IFS='|' read -r p app opts srcs mv mg; do
+    [ "$sc" != gs ] && echo "$mv|vx-$p-$k|vortex|run|$vx|$prof||$app|$opts|$srcs" >> "$J.tmp"
+    [ "$sc" != vx ] && echo "$mg|gs-$p-$k|gpgpusim|run|||$(gscfg "$k")|$app|$opts|$srcs" >> "$J.tmp"
+  done <<< "$POINTS"
+done <<< "$KNOBS"
+sort -t'|' -k1,1nr -s "$J.tmp" > "$J"; rm "$J.tmp"
+echo "$(wc -l < "$J" | tr -d ' ') jobs in $J"
+cp "$SELF" "$HERE/job" "$HERE/table.py" "$HERE/parts.txt" "$T/$kf" "$T/$pf" experiments/common/sweep-one "$OUT/env/"
+[ -n "$VX_LIB" ] && libnote "$VX_LIB" "$OUT"
+[ -n "$VX_KMAIN" ] && cp "$VX_KMAIN" "$OUT/env/"
+[ -n "${DRY:-}" ] && exit 0
+versions "$OUT"
+{ echo "part            $PART ($kf, $pf)"
+  echo "vortex library  ${VX_LIB:-as shipped in the image}${VX_LIB:+ sha256 $(shasum -a 256 "$VX_LIB" | cut -c1-16)}"
+  echo "set-up code     ${VX_KMAIN:-as shipped in the image}"
+  echo "vortex env      ${VX_ENV:-none}"
+  echo "runs            ${PAR:-8} jobs at a time${FILTER:+, FILTER=$FILTER}"; } >> "$OUT/env/VERSIONS"
+export OUT W VX_LIB VX_KMAIN VX_ENV
+grep -E -- "${FILTER:-.}" "$J" | tr '\n' '\0' | xargs -0 -P "${PAR:-8}" -n 1 bash "$HERE/job" >> "logs/$GPU-$NAME.log" 2>&1
+echo "MULTISM-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)${FILTER:+ (FILTER=$FILTER)}" | tee -a "$OUT/env/VERSIONS" >> "logs/$GPU-$NAME.log"
+echo "$(cat "$OUT"/rows/*.txt 2>/dev/null | grep -c status=PASSED) rows passed of $(grep -c -E -- "${FILTER:-.}" "$J") jobs; rows in $OUT/rows"

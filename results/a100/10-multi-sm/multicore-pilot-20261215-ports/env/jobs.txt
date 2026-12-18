@@ -1,0 +1,33 @@
+5|vx-bfs-g65536-p2-c1|vortex|run|L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p2-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p2-c3|vortex|run|NUM_CORES=3,L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p2-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p2-c6|vortex|run|NUM_CORES=6,L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p2-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p4-c3|vortex|run|NUM_CORES=3|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p1-c1|vortex|run|L1_MEM_PORTS=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p1-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p1-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-p1-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+2|vx-triad-1m-r2-p2-c1|vortex|run|L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p2-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p2-c3|vortex|run|NUM_CORES=3,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p2-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p2-c6|vortex|run|NUM_CORES=6,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p2-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p4-c3|vortex|run|NUM_CORES=3|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p1-c1|vortex|run|L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p1-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p1-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-p1-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+1|vx-triad-1m-r1-p2-c1|vortex|run|L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p2-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p2-c3|vortex|run|NUM_CORES=3,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p2-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p2-c6|vortex|run|NUM_CORES=6,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p2-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=2|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p4-c3|vortex|run|NUM_CORES=3|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p1-c1|vortex|run|L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p1-c2|vortex|run|NUM_CORES=2,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p1-c4|vortex|run|NUM_CORES=4,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-p1-c8|vortex|run|NUM_CORES=8,L1_MEM_PORTS=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc

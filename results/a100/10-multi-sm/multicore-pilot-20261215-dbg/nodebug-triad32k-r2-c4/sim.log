@@ -1,0 +1,60 @@
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-unit_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-icache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket1-unit_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket1-core0-dcache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket1-core0-icache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket2-unit_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket2-core0-dcache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket2-core0-icache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket3-unit_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket3-core0-dcache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket3-core0-icache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket3-unit_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-icache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket1-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket1-core0-icache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket2-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket2-core0-icache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket3-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket3-core0-icache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-unit_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket1-unit_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket2-unit_mmu
+SIMX-MT: parallel execution disabled until every cross-domain edge carries a registered stage
+VMManager Initialization...
+1 warning generated.
+stream kernel=triad type=float elements=32768 array_bytes=131072 local=256 repeats=2 bytes_per_launch=393216
+avg abs error a=0 b=0 c=0
+PASSED!
+PERF: core0: scheduler: idle=88%, occupancy=61.7 (96%), simt_util=32.0 (100%)
+PERF: core0: stalls: fetch=8%, ibuf=1%, scrb=66%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: core0: inst_mix: alu=56%, lsu=28%, sfu=15%, fpu=1%
+PERF: core0: branches: total=16032, divergent=0 (rate=0%)
+PERF: core0: memory: ifetch_lat=11.30, load_lat=72.05, loads=371456, stores=217600
+PERF: core0: instrs=65424, cycles=126440, IPC=0.517
+PERF: core1: scheduler: idle=88%, occupancy=61.6 (96%), simt_util=32.0 (100%)
+PERF: core1: stalls: fetch=9%, ibuf=1%, scrb=66%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: core1: inst_mix: alu=56%, lsu=28%, sfu=15%, fpu=1%
+PERF: core1: branches: total=16032, divergent=0 (rate=0%)
+PERF: core1: memory: ifetch_lat=11.34, load_lat=72.31, loads=371456, stores=217088
+PERF: core1: instrs=65424, cycles=125823, IPC=0.520
+PERF: core2: scheduler: idle=87%, occupancy=61.8 (97%), simt_util=32.0 (100%)
+PERF: core2: stalls: fetch=8%, ibuf=1%, scrb=67%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: core2: inst_mix: alu=56%, lsu=28%, sfu=15%, fpu=1%
+PERF: core2: branches: total=16128, divergent=0 (rate=0%)
+PERF: core2: memory: ifetch_lat=11.20, load_lat=72.17, loads=374784, stores=219648
+PERF: core2: instrs=65856, cycles=126902, IPC=0.519
+PERF: core3: scheduler: idle=86%, occupancy=62.1 (97%), simt_util=32.0 (100%)
+PERF: core3: stalls: fetch=8%, ibuf=1%, scrb=67%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: core3: inst_mix: alu=56%, lsu=28%, sfu=15%, fpu=1%
+PERF: core3: branches: total=16320, divergent=0 (rate=0%)
+PERF: core3: memory: ifetch_lat=11.12, load_lat=72.32, loads=381440, stores=222208
+PERF: core3: instrs=66720, cycles=127480, IPC=0.523
+PERF: scheduler: idle=87%, occupancy=61.8 (97%), simt_util=32.0 (100%)
+PERF: stalls: fetch=8%, ibuf=1%, scrb=67%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: inst_mix: alu=56%, lsu=28%, sfu=15%, fpu=1%
+PERF: branches: total=64512, divergent=0 (rate=0%)
+PERF: memory: ifetch_lat=11.24, load_lat=72.21, loads=1499136, stores=876544
+PERF: instrs=263424, cycles=127480, IPC=2.066

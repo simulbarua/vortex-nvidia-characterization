@@ -1,0 +1,6 @@
+c1-dtlb64|vx|DTLB_SIZE=64||
+c8-dtlb64|vx|NUM_CORES=8,DTLB_SIZE=64||
+c1-dtlb256|vx|DTLB_SIZE=256||
+c8-dtlb256|vx|NUM_CORES=8,DTLB_SIZE=256||
+c1-novm|vx||a100_ocl_novm|
+c8-novm|vx|NUM_CORES=8|a100_ocl_novm|

@@ -1,0 +1,18 @@
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-unit_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-dcache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-socket0-core0-icache_mmu -> cluster0-l2tlb
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-unit_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-dcache_mmu
+SIMX-MT: unregistered cross-domain edge: cluster0-l2tlb -> cluster0-socket0-core0-icache_mmu
+SIMX-MT: parallel execution disabled until every cross-domain edge carries a registered stage
+VMManager Initialization...
+1 warning generated.
+stream kernel=triad type=float elements=32768 array_bytes=131072 local=256 repeats=2 bytes_per_launch=393216
+avg abs error a=0 b=0 c=0
+PASSED!
+PERF: scheduler: idle=60%, occupancy=63.2 (99%), simt_util=32.0 (100%)
+PERF: stalls: fetch=4%, ibuf=0%, scrb=68%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: inst_mix: alu=50%, lsu=34%, sfu=15%, fpu=1%
+PERF: branches: total=43776, divergent=0 (rate=0%)
+PERF: memory: ifetch_lat=8.62, load_lat=52.62, loads=1333248, stores=710656
+PERF: instrs=190272, cycles=277587, IPC=0.685

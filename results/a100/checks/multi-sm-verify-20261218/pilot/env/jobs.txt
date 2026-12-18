@@ -1,0 +1,63 @@
+13|gs-nw-n1024-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+13|gs-nw-n1024-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-c1|vortex|run||||/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-c2|vortex|run|NUM_CORES=2|||/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-c4|vortex|run|NUM_CORES=4|||/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-c8|vortex|run|NUM_CORES=8|||/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+9|vx-nw-n1024-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/rodinia/nw|-n 1024 -p 10|main.cc
+5|vx-bfs-g65536-c1|vortex|run||||/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c2|vortex|run|NUM_CORES=2|||/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c4|vortex|run|NUM_CORES=4|||/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c8|vortex|run|NUM_CORES=8|||/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|gs-bfs-g65536-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+5|vx-bfs-g65536-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc
+3|vx-hotspot-r256-c1|vortex|run||||/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-c2|vortex|run|NUM_CORES=2|||/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-c4|vortex|run|NUM_CORES=4|||/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-c8|vortex|run|NUM_CORES=8|||/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+3|vx-hotspot-r256-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|gs-hotspot-r256-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-c1|vortex|run||||/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-c1|vortex|run||||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-c2|vortex|run|NUM_CORES=2|||/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-c2|vortex|run|NUM_CORES=2|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-c4|vortex|run|NUM_CORES=4|||/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-c4|vortex|run|NUM_CORES=4|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-hotspot-r256-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc
+2|vx-nw-n512-c8|vortex|run|NUM_CORES=8|||/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|gs-nw-n512-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-c8|vortex|run|NUM_CORES=8|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|gs-triad-1m-r2-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-nw-n512-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/rodinia/nw|-n 512 -p 10|main.cc
+2|vx-triad-1m-r2-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+1|vx-gaussian-s64-c1|vortex|run||||/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-c1|vortex|run||||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-c1|gpgpusim|run|||/work/gpus/a100/gpgpusim|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-c2|vortex|run|NUM_CORES=2|||/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-c2|vortex|run|NUM_CORES=2|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-c2|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c2|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-c4|vortex|run|NUM_CORES=4|||/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-c4|vortex|run|NUM_CORES=4|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-c4|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c4|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-c8|vortex|run|NUM_CORES=8|||/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|gs-gaussian-s64-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-c8|vortex|run|NUM_CORES=8|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|gs-triad-1m-r1-c8|gpgpusim|run|||/work/results/a100/10-multi-sm/smoke-pilot/configs/c8|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-gaussian-s64-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp
+1|vx-triad-1m-r1-c4-mshr16|vortex|run|NUM_CORES=4,DCACHE_MSHR_SIZE=16|||/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc

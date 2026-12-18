@@ -1,0 +1,2 @@
+triadn-32m|/work/bench/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 1|main.cc|40|40
+triadn-32m-r2|/work/bench/ubench/stream-diag|-k triad_n -m 16 -n 8388608 -l 256 -r 2|main.cc|60|60

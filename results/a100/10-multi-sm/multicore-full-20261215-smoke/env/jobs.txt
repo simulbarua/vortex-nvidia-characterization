@@ -1,0 +1,6 @@
+2|vx-triadn-1m-c8-ch8|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=8|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc
+2|gs-triadn-1m-c8-ch8|gpgpusim|run|||/work/results/multicore-full-20261215-smoke/configs/c8-ch8|/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc
+2|vx-triadn-1m-c8-ch4|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=4|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc
+2|gs-triadn-1m-c8-ch4|gpgpusim|run|||/work/results/multicore-full-20261215-smoke/configs/c8-ch4|/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc
+2|vx-triadn-1m-c8-ch1|vortex|run|NUM_CORES=8,DCACHE_MSHR_SIZE=16,PLATFORM_MEMORY_NUM_BANKS=1|a100_ocl_novm||/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc
+2|gs-triadn-1m-c8-ch1|gpgpusim|run|||/work/results/multicore-full-20261215-smoke/configs/c8-ch1|/work/ubench/stream-diag|-k triad_n -m 16 -n 262144 -l 256 -r 1|main.cc

@@ -1,0 +1,10 @@
+2|vx-triad-1m-r2-c8-l1wb|vortex|run|NUM_CORES=8,DCACHE_WRITEBACK=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c8-l2mrsq32|vortex|run|NUM_CORES=8,L2_MRSQ_SIZE=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c8-l2mshr128|vortex|run|NUM_CORES=8,L2_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c8-l2link11|vortex|run|NUM_CORES=8,L2_LINK_LATENCY=11|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+2|vx-triad-1m-r2-c8-l2banks128|vortex|run|NUM_CORES=8,L2_NUM_BANKS=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc
+1|vx-triad-1m-r1-c8-l1wb|vortex|run|NUM_CORES=8,DCACHE_WRITEBACK=1|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c8-l2mrsq32|vortex|run|NUM_CORES=8,L2_MRSQ_SIZE=32|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c8-l2mshr128|vortex|run|NUM_CORES=8,L2_MSHR_SIZE=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c8-l2link11|vortex|run|NUM_CORES=8,L2_LINK_LATENCY=11|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc
+1|vx-triad-1m-r1-c8-l2banks128|vortex|run|NUM_CORES=8,L2_NUM_BANKS=128|||/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc

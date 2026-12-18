@@ -1,0 +1,43 @@
+#!/bin/bash
+# One Vortex run with the SimX debug log on (inside the container), keeping only the lines the
+# dbglog-*.py scripts read. The log is filtered while the simulator runs, so a long run does not
+# need tens of GB of disk (the full log is about 30 lines per instruction; this keeps about 9).
+#   vx-debuglog-lite <outdir> <id> <app-dir> "<program options>" [host sources...]
+# VXCFG="NAME=v,..." as in sweep-one. DEBUG_LEVEL (default 3) picks the log level.
+# Kept: pipeline schedule / issue / commit, decoded instructions, L2 bank requests, L1
+# write-through requests, LSU requests, PERF lines. Not kept: fetch, decode, operands, dispatch,
+# execute, cache responses, register values (so dbglog-stages.py does not work on this log).
+# Output: <outdir>/<id>/sim.log.gz, perf.txt, lines.txt (lines before filtering), configs.txt, rc
+set -uo pipefail
+OUT=$1; ID=$2; APP=$(realpath "$3"); OPTS=$4; shift 4
+SRCS=("$@"); [ ${#SRCS[@]} -gt 0 ] || SRCS=(main.cc)
+CONFIGS=$(echo "${VXCFG:-}" | tr ',' '\n' | sed '/^$/d; s/^/-DVX_CFG_/' | tr '\n' ' ')
+export CONFIGS DEBUG=${DEBUG_LEVEL:-3}
+KEEP='-pipeline (schedule|issue|commit):|^DEBUG Instr|l2cache-bank[0-9]+ core-req|dcache[0-9]+-bank[0-9]+ writethrough|-lsu mem-req|^PERF|^[Pp]assed|PASSED|FAILED'
+# KEEP_EXTRA adds patterns, e.g. DEBUG_LEVEL=4 KEEP_EXTRA='tlb-miss:|walk-req:' for the TLB lines.
+[ -n "${KEEP_EXTRA:-}" ] && KEEP="$KEEP|$KEEP_EXTRA"
+NAME=$(basename "$APP"); d=/tmp/dbg-$ID; o=$OUT/$ID
+mkdir -p "$o"; rm -rf "$d"; mkdir -p "$d"; cd "$d"
+cp "$APP"/*.cl . ; cp "$APP"/*.h . 2>/dev/null || true
+srcs=""; for s in "${SRCS[@]}"; do srcs+=" $APP/$s"; done
+cat > Makefile <<EOF
+ROOT_DIR := $VORTEX_BUILD
+include \$(ROOT_DIR)/config.mk
+PROJECT := $NAME
+SRC_DIR := $APP
+SRCS :=$srcs
+KERNEL_SRCS := $(ls *.cl *.h 2>/dev/null | tr '\n' ' ')
+OPTS ?=
+include \$(ROOT_DIR)/tests/opencl/common.mk
+EOF
+echo "PROFILE=${PROFILE:-a100_ocl} CONFIGS=$CONFIGS DEBUG=$DEBUG OPTS=$OPTS KEEP=$KEEP" > "$o/configs.txt"
+if ! make -s ROOT_DIR="$VORTEX_BUILD" CONFIGS="$CONFIGS" > build.log 2>&1; then
+  tail -30 build.log > "$o/build-tail.txt"; echo build-failed > "$o/rc"; echo "vx-debuglog-lite $ID build failed"; exit 1
+fi
+VORTEX_PROFILING=1 make -s run-simx ROOT_DIR="$VORTEX_BUILD" CONFIGS="$CONFIGS" \
+  OCL_ICD_VENDORS="$TOOLDIR/pocl/etc/OpenCL/vendors" OPTS="$OPTS" 2>&1 \
+  | tee >(wc -l > "$o/lines.txt") | grep -a -E -e "$KEEP" | gzip -1 > "$o/sim.log.gz"
+rc=${PIPESTATUS[0]}
+echo "$rc" > "$o/rc"
+gzip -dc "$o/sim.log.gz" | grep -a -E '^PERF|^[Pp]assed|PASSED|FAILED' > "$o/perf.txt"
+echo "vx-debuglog-lite $ID rc=$rc lines=$(cat "$o/lines.txt") kept=$(gzip -dc "$o/sim.log.gz" | wc -l)"

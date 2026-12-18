@@ -8,11 +8,16 @@ sensitivity tests. Both sides run **the same OpenCL source**:
 - **GPGPU-Sim** (Accel-Sim's `dev` branch) in **execution-driven** mode. No traces or NVIDIA GPU are needed.
 
 The NVIDIA GPU is a parameter. `gpus/<gpu>/` pairs a Vortex profile with a GPGPU-Sim config edited to
-the same values, and every experiment takes `--gpu <gpu>`. The A100 (one SM) is defined, calibrated
-and fully run. Any other NVIDIA GPU with a Vortex profile is added with `tools/new-gpu` (see
+the same values, and every experiment takes `--gpu <gpu>`. The A100 is defined, calibrated and fully
+run, on one SM and on one to eight SMs. Any other NVIDIA GPU with a Vortex profile is added with `tools/new-gpu` (see
 "Compare another NVIDIA GPU" below).
 
-Results so far: `results/a100/REPORT.md` (short report) and `results/a100/RESULTS.md` (all steps), with the data in `results/a100/` (start at `results/a100/README.md`).
+**To reproduce the results, start at [REPRODUCE.md](REPRODUCE.md):** set-up, a 20-minute check, and
+for every result the command, the run time, the recorded run and the numbers to expect.
+
+Results: `results/a100/README.md` is the index. The one-SM results (November 2026) are written up in
+`results/a100/REPORT.md` and `results/a100/RESULTS.md`; the multi-SM results (December 2026) in
+`results/a100/10-multi-sm/README.md`.
 
 ## Layout
 
@@ -22,8 +27,8 @@ Results so far: `results/a100/REPORT.md` (short report) and `results/a100/RESULT
 | `simulators/` | submodules: `vortex` (`ccf811e1`), `gpgpu-sim` (accel-sim dev `91880c53`) |
 | `gpus/<gpu>/` | GPU definition: Vortex profile overlays, matched GPGPU-Sim config, calibrated knobs, sweep settings; `gpus/pairs.txt` lists every NVIDIA GPU with a Vortex profile |
 | `tools/` | `new-gpu` (`--list`: the GPUs Vortex has a profile for), `make-matched-config` (+ `matched_config.py`), `calibrate` |
-| `bench/` | OpenCL programs: microbenchmarks, Rodinia apps, the inlined-barrier POCL library |
-| `experiments/` | one folder per experiment (`01-latency` … `08-sweep`): README.md, drivers and table scripts |
+| `bench/` | OpenCL programs: microbenchmarks, Rodinia apps; `bench/libs/`: the inlined-barrier POCL library and the patched kernel set-up code |
+| `experiments/` | one folder per experiment (`01-latency` … `11-debug-log`): README.md, drivers and table scripts |
 | `results/<gpu>/` | the GPU's report (`REPORT.md`) and step-by-step results (`RESULTS.md`); one folder per experiment (README.md with the results), one folder per run inside it: write-up, rows/CSV, `env/` with scripts and configs as run (no raw logs) |
 
 ## Quick start (Docker on x86_64 Linux, or on an Apple Silicon Mac under emulation)
@@ -182,5 +187,8 @@ The timing model of neither simulator is changed.
 - **The NVIDIA-side PTX comes from clang/libclc**, not NVIDIA's OpenCL compiler.
 - **Instruction counts are at different levels**: RISC-V instructions on Vortex, PTX
   instructions on GPGPU-Sim. Their ratio is not a machine-instruction efficiency ratio.
-- **One core/SM only** so far. The matched configs model one SM; DRAM bandwidth is not loaded.
+- **Experiments 01 to 09 model one core/SM**, and DRAM is not loaded in them. Experiment 10 runs one
+  to eight SMs and loads DRAM by removing channels.
+- **The kernel set-up patch is a test of a cause, not a fix proposed for upstream.** It makes four
+  stores conditional. Running the set-up once per launch instead was not tested.
 - **The smoke test uses default configurations**, which are not matched. Its numbers are not a comparison.

@@ -1,0 +1,8 @@
+10|vx-bfs-g32768-c1|vortex|run||a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph32768.txt|main.cc
+10|vx-bfs-g65536-c1|vortex|run||a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g32768-c2|vortex|run|NUM_CORES=2|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph32768.txt|main.cc
+10|vx-bfs-g65536-c2|vortex|run|NUM_CORES=2|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g32768-c4|vortex|run|NUM_CORES=4|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph32768.txt|main.cc
+10|vx-bfs-g65536-c4|vortex|run|NUM_CORES=4|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g32768-c8|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph32768.txt|main.cc
+10|vx-bfs-g65536-c8|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc

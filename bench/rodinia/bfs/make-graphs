@@ -1,8 +1,14 @@
 #!/bin/bash
-# Make the large BFS input (not in git): graph2M.txt = graphgen.py 2097152 214 (136 MB, the DRAM-sized
-# BFS input of the 25 Nov 2026 runs), checked against its sha256. graph65536.txt in git is
-# graphgen.py 65536 214; graph4096.txt is the graph file from Vortex's BFS test.
+# Make the BFS inputs that are not in git, each checked against its sha256:
+#   graph16384.txt, graph32768.txt, graph262144.txt = graphgen.py <nodes> 1   (multi-SM runs, 15-16 Dec 2026;
+#                                                     0.8, 1.7 and 15 MB)
+#   graph2M.txt = graphgen.py 2097152 214             (136 MB, the DRAM-sized input of the 25 Nov 2026 runs)
+# make-graphs          all four        make-graphs small     the three multi-SM graphs only
+# graph65536.txt in git is graphgen.py 65536 214; graph4096.txt is the graph file from Vortex's BFS test.
 set -euo pipefail
 cd "$(dirname "$0")"
-[ -f graph2M.txt ] || python3 graphgen.py 2097152 214 > graph2M.txt
-echo "4e44e8bacbd58fd7c10110a3a77bf671d57baa9446d347e307c8a4a3c0fefa00  graph2M.txt" | shasum -a 256 -c
+mk() { [ -f "graph$1.txt" ] || python3 graphgen.py "$2" "$3" > "graph$1.txt"; echo "$4  graph$1.txt" | shasum -a 256 -c; }
+mk 16384  16384  1 e0a34611b8ba29869a6d789588bac295cc072391e1bec0bb5ecfcdb000195d36
+mk 32768  32768  1 69bdc57a784d17e4123b7eb03b55a7f16ec4cfee7aebb09812809295f17ff86b
+mk 262144 262144 1 0ad29958be69aa7e2468a2308bcda04cac4f0048fb6ce8b6bbe0013301194aa9
+[ "${1:-}" = small ] || mk 2M 2097152 214 4e44e8bacbd58fd7c10110a3a77bf671d57baa9446d347e307c8a4a3c0fefa00

@@ -1,0 +1,42 @@
+#!/bin/bash
+# SimX debug logs: one Vortex run on 1 core and one on 8, with every schedule, issue, commit and
+# cache request printed with its cycle, and the scripts that read the logs. These logs are how
+# the multi-SM limits of experiment 10 were traced to their causes.
+#   experiments/11-debug-log/run [--gpu <gpu>] <log> [name]   results/<gpu>/11-debug-log/<name>/ (default <log>-<UTC date>)
+# <log>:
+#   triad     small triad (32,768 elements, 2 launches), set-up code as shipped, full log at level 3.
+#             Shows the hot L2 line written by the set-up code (l2lines, gaps, commits, stages).
+#   bfs       BFS 32,768 nodes, patched set-up code, filtered log at level 3 (l2lines, gaps, mem).
+#   bfs-tlb   BFS 32,768 nodes, patched set-up code, filtered log at level 4 with the TLB miss
+#             lines kept (tlb: misses per cycle at the shared second-level TLB).
+# CORES="1 8" picks the core counts. The two runs go one after the other; allow about 12 GB of
+# memory and 2 GB of disk for the BFS logs (about 1.5 h on a laptop; the triad log takes minutes).
+# Output per run: <name>/dbg-c<N>/{sim.log.gz, perf.txt, lines.txt, configs.txt, rc} (sim.log.gz is
+# not kept in git) and the script outputs <name>/<script>-c<N>.txt.
+source "$(dirname "$0")/../common/env.sh"
+LOG=${1:-}; B=/work/bench; D=/work/experiments/11-debug-log; KM=; EXTRA=()
+case "$LOG" in
+  triad)   RUNNER=vx-debuglog;      APP=$B/ubench/stream; OPTS="-k triad -n 32768 -l 256 -r 2"; AN="l2lines gaps commits stages" ;;
+  bfs)     RUNNER=vx-debuglog-lite; APP=$B/rodinia/bfs;   OPTS="$B/rodinia/bfs/graph32768.txt"; AN="l2lines gaps mem"; KM=bench/libs/kernel_main.nostore.c ;;
+  bfs-tlb) RUNNER=vx-debuglog-lite; APP=$B/rodinia/bfs;   OPTS="$B/rodinia/bfs/graph32768.txt"; AN="tlb"; KM=bench/libs/kernel_main.nostore.c
+           EXTRA=(-e DEBUG_LEVEL=4 -e "KEEP_EXTRA=tlb-miss:|walk-req:") ;;
+  *) echo "usage: experiments/11-debug-log/run [--gpu <gpu>] triad|bfs|bfs-tlb [name]" >&2; exit 2 ;;
+esac
+[[ "$LOG" == bfs* ]] && [ ! -f bench/rodinia/bfs/graph32768.txt ] && { echo "run bench/rodinia/bfs/make-graphs first" >&2; exit 2; }
+NAME=${2:-$LOG-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+mkdir -p "$OUT/env"
+cp "$SELF" "$HERE/$RUNNER" "$HERE"/dbglog-*.py "$OUT/env/"; [ -n "$KM" ] && cp "$KM" "$OUT/env/"
+versions "$OUT"
+{ echo "log             $LOG ($RUNNER, $OPTS)"
+  echo "set-up code     ${KM:-as shipped in the image}"; } >> "$OUT/env/VERSIONS"
+for c in ${CORES:-1 8}; do
+  a=(--name "dbg-$GPU-$LOG-c$c" -e "VXCFG=NUM_CORES=$c" "${EXTRA[@]}")
+  [ -n "$KM" ] && a+=(-v "$REPO/$KM:/opt/vortex-tools/pocl/share/pocl/vortex/kernel_main.c:ro")
+  drun "${a[@]}" "$IMAGE" "$D/$RUNNER" "$W" "dbg-c$c" "$APP" "$OPTS" main.cc
+  for s in $AN; do
+    x=(); [ "$s" = tlb ] && x=(1000 "$W/tlb-windows-c$c.txt")   # also one line per 1,000-cycle window
+    drun "$IMAGE" python3 "$D/dbglog-$s.py" "$W/dbg-c$c/sim.log.gz" "${x[@]}" > "$OUT/$s-c$c.txt"
+  done
+done
+echo "DEBUGLOG-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
+grep -H . "$OUT"/dbg-c*/rc; grep -a -h -E 'PERF: instrs' "$OUT"/dbg-c*/perf.txt | tail -4

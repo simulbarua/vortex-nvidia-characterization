@@ -1,0 +1,33 @@
+results/multicore-bfsdbg-20261216/dbg-bfs32k-c1/sim.log.gz: 2067954 instructions, 64 warps, 54.5 cycles from one fetch to the next
+time until the next fetch, by unit of the instruction just fetched: ALU 57.2%, SFU 32.6%, LSU 10.2%
+PC           unit    count  to next fetch  fetch to issue  issue to commit  share  instruction
+0x80000158   SFU     34669          406.5           396.3             12.0  12.5%  SPLIT.N x9, x19
+0x80000184   ALU     23440          275.6           263.3             12.1   5.7%  JAL x0, 0xffffffa4
+0x80000238   ALU     18432          291.2           278.2             12.8   4.8%  BEQ x13, x12, 0x8
+0x80000268   ALU     18432          281.9           269.0             12.8   4.6%  BEQ x13, x12, 0x8
+0x80000258   ALU     18432          280.6           267.7             12.8   4.6%  BEQ x13, x12, 0x8
+0x80000248   ALU     18432          275.6           262.8             12.8   4.5%  BEQ x13, x12, 0x8
+0x800001f4   SFU      9216          362.2           351.6             12.1   3.0%  SPLIT x16, x17
+0x80000078   SFU     18368          178.6            11.0             12.1   2.9%  TMC x0
+0x800000e0   SFU      9216          319.0           308.6             12.1   2.6%  SPLIT x14, x6
+0x800001b8   ALU      9216          302.9           289.8             13.0   2.5%  BEQ x16, x0, 0x24
+0x80000140   SFU     34669           64.6            53.4             12.8   2.0%  PRED.N x9, x5
+0x800000a4   ALU      9216          221.8           207.1             14.6   1.8%  BEQ x16, x0, 0x24
+0x80000218   SFU     13555          139.0           127.4             12.0   1.7%  JOIN x16
+0x80000298   ALU      9216          197.6           185.1             12.3   1.6%  JAL x1, 0xffffff8c
+0x800002a4   ALU      9216          194.6           179.7             14.6   1.6%  JAL x0, 0xfffffef4
+0x800000fc   SFU      4340          392.5           382.2             12.1   1.5%  SPLIT.N x16, x6
+0x80000180   LSU     23440           72.2           330.7             77.2   1.5%  LW x7, x15, 0x4
+0x800001b0   LSU      9216          178.5           442.1             94.6   1.5%  LW x10, x10, 0x20
+0x800001a8   ALU      9216          163.0           421.0             12.1   1.3%  AUIPC x15, 0x1000
+0x8000015c   ALU     49566           29.0            15.7             13.1   1.3%  BEQ x19, x0, 0xffffffcc
+0x80000170   ALU     23440           60.8           167.1             13.0   1.3%  ADDI x7, x7, 0x1
+0x800001dc   ALU      9216          152.0           252.0             13.1   1.2%  SLT x16, x15, x10
+0x80000280   ALU      9216          150.1           137.2             12.7   1.2%  JAL x1, 0xffffffa4
+0x8000028c   ALU      9216          141.4           126.4             14.8   1.2%  JAL x0, 0xfffffdf0
+0x800000a0   ALU      9216          137.6           336.7             12.4   1.1%  ADDI x5, x0, 0x0
+0x800000cc   SFU      9216          128.2           117.9             12.0   1.0%  SPLIT.N x10, x16
+0x800001e0   SFU      9216          126.0           115.5             11.9   1.0%  SPLIT.N x10, x16
+0x80000094   LSU      9216          124.3           350.9             90.9   1.0%  LD x12, x10, 0x20
+0x80000128   SFU     49566           21.9            10.7             11.9   1.0%  JOIN x9
+0x800000c8   ALU      9216          110.9           212.8             13.4   0.9%  SLT x16, x5, x10

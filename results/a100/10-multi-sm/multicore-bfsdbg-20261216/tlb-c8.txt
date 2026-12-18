@@ -1,0 +1,10 @@
+dbg4-bfs32k-c8/sim.log.gz: 176207 first-level TLB misses in 495528 cycles of kernel execution (0.356 per cycle; the shared TLB can take 1.0)
+  by sender: data 176063 (791 pages), instruction 144 (1 pages)
+  by core: 0: 21063, 1: 20909, 2: 23499, 3: 23641, 4: 21819, 5: 21642, 6: 22011, 7: 21623
+  page walks (misses of the shared TLB too): 2233
+  misses that fall in windows with at least 0.95 per cycle: 150803 of 176207 (85.6%)
+  1000-cycle windows with at least 0.95 misses per cycle: 151 of 496 (30.4%)
+  1000-cycle windows with at least 0.90 misses per cycle: 154 of 496 (31.0%)
+  1000-cycle windows with at least 0.75 misses per cycle: 160 of 496 (32.3%)
+  1000-cycle windows with at least 0.50 misses per cycle: 171 of 496 (34.5%)
+  busiest window: 1.007 per cycle; median window: 0.032

@@ -1,0 +1,8 @@
+results/multicore-pilot-20261215-dbg/triad32k-r2-c1/sim.log.gz: 190272 instructions, 64 warps, cycles 0..end
+unit          count              fetch             decode      wait to issue  issue to dispatch dispatch to commit  commit to next    total  share
+ALU           95936               10.0                1.0              258.3                7.1                6.2          -144.9    137.8  74.5%
+LSU store     22208                8.5                1.0              683.9               46.5               15.3          -661.7     93.5  11.7%
+LSU load      41664                8.7                1.0              503.9               46.4               85.9          -609.0     36.9   8.7%
+SFU           28416               11.3                1.0                6.9               10.1                8.8            -6.6     31.6   5.1%
+FPU            2048                8.3                1.0              590.6                6.0               17.0          -611.7     11.1   0.1%
+share of all warp time: fetch 10.4%, decode 1.1%, wait to issue 351.4%, issue to dispatch 22.3%, dispatch to commit 27.1%, commit to next -312.2%

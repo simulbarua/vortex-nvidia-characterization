@@ -1,0 +1,4 @@
+c1|vx||a100_ocl_novm|
+c2|vx|NUM_CORES=2|a100_ocl_novm|
+c4|vx|NUM_CORES=4|a100_ocl_novm|
+c8|vx|NUM_CORES=8|a100_ocl_novm|
