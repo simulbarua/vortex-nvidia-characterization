@@ -35,3 +35,9 @@ cl_mem clCreateImage(cl_context c, cl_mem_flags f, const cl_image_format *fmt,
   if (err) *err = CL_INVALID_OPERATION;
   return NULL;
 }
+/* Referenced by Parboil's timer library (bench/parboil/<app>/parboil_opencl.c), whose timer code is compiled
+ * out in Vortex's port; link-only, like the rest. */
+cl_int clEnqueueMarkerWithWaitList(cl_command_queue q, cl_uint n, const cl_event *w, cl_event *e) {
+  STUB("clEnqueueMarkerWithWaitList"); }
+cl_int clGetEventInfo(cl_event e, cl_event_info p, size_t sz, void *v, size_t *ret) { STUB("clGetEventInfo"); }
+cl_int clGetMemObjectInfo(cl_mem m, cl_mem_info p, size_t sz, void *v, size_t *ret) { STUB("clGetMemObjectInfo"); }

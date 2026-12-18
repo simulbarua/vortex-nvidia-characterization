@@ -1,0 +1,5 @@
+nostore-c108 128 128 16 128 vx 1,5 - -
+nostore-c8 128 128 16 128 vx 1 NUM_CORES=8 -
+nostore-c1 128 128 16 128 vx 1 NUM_CORES=1 -
+nostore-c27 128 128 16 128 vx 1 NUM_CORES=27 -
+nostore-c108-lsu32 128 128 16 128 vx 1 NUM_LSU_LANES=32 -

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Commit trace of SimX on the 10-stencil small grid (diagnostic; raw traces stay outside git).
+#   experiments/10-stencil/trace/run-trace <trace-dir> [label vortex-settings ...]
+# Applies simx-commit-trace.patch to the image's Vortex copy inside a throwaway container, rebuilds SimX,
+# and runs the stencil once per label with SIMX_COMMIT_TRACE=<trace-dir>/<label>.trace (gzipped after).
+# Default labels: c108 (full chip) and c8 (NUM_CORES=8). Analyse with analyse.py.
+source "$(dirname "$0")/../../common/env.sh"
+VX_PROFILE=${VX_PROFILE%_ocl}_full_novm; export VX_PROFILE
+T=$(realpath -m "${1:?trace dir}"); shift; mkdir -p "$T"
+[ $# -gt 0 ] || set -- c108 - c8 NUM_CORES=8
+B=bench/parboil/stencil; f=$B/data/128x128x16.bin
+[ -f "$f" ] || python3 $B/gen-input.py 128 128 16 "$f"
+while [ $# -ge 2 ]; do
+  label=$1; vx=$2; shift 2
+  cfg=$(echo "$vx" | sed "s/^-$//" | tr "," "\n" | sed "/^$/d; s/^/-DVX_CFG_/" | tr "\n" " ")
+  drun --name "trace-$label" -v "$T:/trace" -e CONFIGS="$cfg" "$IMAGE" bash -c "
+    set -e; cd /opt/vortex && patch -p1 < /work/experiments/10-stencil/trace/simx-commit-trace.patch
+    SIMX_COMMIT_TRACE=/trace/$label.trace VORTEX_PROFILING=1 RUN_DIR=/trace/run-$label \
+      vx-run /work/$B '128 128 16 1 128 -i /work/$f' main.cc args.c file.c gpu_info.c ocl.c parboil_opencl.c || true
+    grep -E 'CHECK|PASSED|PERF: instrs' /trace/run-$label/sim.log; gzip -f /trace/$label.trace" \
+    > "$T/$label.out" 2>&1 &
+done
+wait

@@ -1,0 +1,67 @@
+diff --git a/sim/simx/core.cpp b/sim/simx/core.cpp
+index f7e9726..09e4b09 100644
+--- a/sim/simx/core.cpp
++++ b/sim/simx/core.cpp
+@@ -19,6 +19,19 @@
+ #include <sstream>
+ #include <unordered_map>
+ #include <cstring>
++#include <cstdio>
++#include <cstdlib>
++
++// CMPE214 commit trace: SIMX_COMMIT_TRACE=<file> writes one line per committed warp instruction:
++// commit_cycle core warp PC fu ibuf_cycle issue_cycle disasm. SIMX_TRACE_CORES=N limits it to cores < N.
++static FILE* cmpe214_trace_file() {
++  static FILE* f = [] { const char* p = std::getenv("SIMX_COMMIT_TRACE"); return p ? std::fopen(p, "w") : nullptr; }();
++  return f;
++}
++static uint32_t cmpe214_trace_cores() {
++  static uint32_t n = [] { const char* p = std::getenv("SIMX_TRACE_CORES"); return p ? (uint32_t)std::atoi(p) : 0xffffffffu; }();
++  return n;
++}
+ 
+ #include "scheduler.h"
+ #include "decode.h"
+@@ -929,6 +942,7 @@ public:
+           // previous issue and its own arrival in the buffer.
+           staged_since_.at(wid) = std::max(last_issue_.at(wid), trace->ibuf_time) + 1;
+           last_issue_.at(wid) = SimPlatform::instance().cycles();
++          uop_trace->issue_time = SimPlatform::instance().cycles();
+           DT(3, simobject_->name() << "-pipeline issue: " << *uop_trace);
+           if (uop_trace->wb) {
+             // update scoreboard
+@@ -1236,6 +1250,13 @@ public:
+       }
+       // track committed instructions
+       perf_stats_.instrs += 1;
++      if (auto f = cmpe214_trace_file(); f && trace->cid < cmpe214_trace_cores()) {
++        std::ostringstream dis; dis << *trace->instr_ptr;
++        std::fprintf(f, "%llu %u %u %llx %d %llu %llu %s\n",
++          (unsigned long long)SimPlatform::instance().cycles(), trace->cid, trace->wid,
++          (unsigned long long)trace->PC, (int)trace->fu_type,
++          (unsigned long long)trace->ibuf_time, (unsigned long long)trace->issue_time, dis.str().c_str());
++      }
+ 
+       // instruction completed
+       this->pending_remove(trace->wid);
+diff --git a/sim/simx/instr_trace.h b/sim/simx/instr_trace.h
+index b8c4647..5101664 100644
+--- a/sim/simx/instr_trace.h
++++ b/sim/simx/instr_trace.h
+@@ -78,6 +78,8 @@ public:
+ 
+   // Cycle the instruction entered its warp's instruction buffer.
+   uint64_t ibuf_time;
++  // CMPE214 commit trace: cycle the micro-op issued.
++  uint64_t issue_time = 0;
+ 
+   instr_trace_t(uint64_t uuid)
+     : uuid(uuid)
+@@ -133,6 +135,7 @@ public:
+     , fetch_stall(rhs.fetch_stall)
+     , resume_warp(rhs.resume_warp)
+     , ibuf_time(rhs.ibuf_time)
++    , issue_time(rhs.issue_time)
+     , log_once_(false)
+   {}
+ 

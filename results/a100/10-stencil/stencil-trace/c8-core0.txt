@@ -1,0 +1,58 @@
+chip: first commit 33311, last 276017; core start 33311-33318, core end 273399-276017
+core 0: 123926 instrs, first commit 33311, last 275661, span 242350
+warps used: 64; instrs/warp min 1825 max 2095
+timeline (bucket start: commits, warps committing):
+     33311:   8821  64
+     45428:   2844  64
+     57545:   7533  64
+     69662:   7202  64
+     81779:   3903  64
+     93896:   7317  64
+    106013:   5772  64
+    118130:   5094  64
+    130247:   7197  64
+    142364:   5864  64
+    154481:   5503  64
+    166598:   6707  64
+    178715:   6199  64
+    190832:   4708  64
+    202949:   7000  64
+    215066:   5869  64
+    227183:   6333  64
+    239300:   6094  64
+    251417:   6627  64
+    263534:   7338  64
+    275651:      1   1
+warp-cycles between commits on core 0: 15357831
+ share  count  avg_wait  avg_exec  PC        instr
+  7.0%    884    2354.5      13.1  8000023c  ALU JALR x0, x1, 0x0 [fu_lock,fu_unlock]
+  4.9%    884     948.6      12.4  80000250  ALU ADDI x2, x2, 0x10 [fu_lock,fu_unlock]
+  4.7%    884    2000.2     127.0  8000022c  LSU SW x11, x12, 0x0 [fu_lock,fu_unlock]
+  4.2%    884    1700.2      12.2  8000007c  ALU AUIPC x17, 0x1000 [fu_lock,fu_unlock]
+  4.2%    884    1579.7      12.2  80000228  ALU ADDI x10, x10, 0x10 [fu_lock,fu_unlock]
+  4.2%   1105     609.6      19.3  80000204  SFU JOIN x17 [fu_lock,fu_unlock]
+  4.0%    884     734.5      16.7  800000e8  ALU MUL x15, x7, x15 [fu_lock,fu_unlock]
+  4.0%    884     681.4     215.6  80000218  LSU LW x12, x10, 0x0 [fu_lock,fu_unlock]
+  4.0%    884     690.6      12.4  80000248  ALU JAL x1, 0xffffffc4 [fu_lock,fu_unlock]
+  4.0%    884     779.2     233.8  8000006c  LSU FLW f14, x10, 0x0 [fu_lock,fu_unlock]
+  3.6%    884     609.6      16.7  8000010c  ALU MUL x17, x5, x17 [fu_lock,fu_unlock]
+  3.5%    884     659.0      15.9  800000b4  ALU MUL x10, x13, x10 [fu_lock,fu_unlock]
+  3.5%    884     644.1      12.3  800001c4  ALU ADD x10, x12, x10 [fu_lock,fu_unlock]
+  3.4%    884    1364.8      12.4  8000008c  ALU ADDI x10, x0, 0x1 [fu_lock,fu_unlock]
+  3.4%    884    1674.0     209.3  80000080  LSU LW x6, x17, 0xffffff84 [fu_lock,fu_unlock]
+  2.6%    884    1238.9      15.4  800001e0  FPU FSGNJN.S f14, f14, f14 [fu_lock,fu_unlock]
+  2.5%    884    1203.0      12.5  800000bc  ALU ADD x10, x10, x7 [fu_lock,fu_unlock]
+  2.2%    884    1241.4     418.0  800001c8  LSU FLW f11, x6, 0x0 [fu_lock,fu_unlock]
+  1.9%    884    1294.3     248.0  800001d0  LSU FLW f0, x14, 0x0 [fu_lock,fu_unlock]
+  1.7%    884     567.0     476.2  800001bc  LSU FLW f13, x7, 0x0 [fu_lock,fu_unlock]
+  1.4%    884    1812.3     405.0  800001d8  LSU FLW f2, x15, 0x0 [fu_lock,fu_unlock]
+  1.3%    884     651.8     391.0  800001c0  LSU FLW f12, x5, 0x0 [fu_lock,fu_unlock]
+  1.2%    884     670.4     206.0  800000e0  LSU LW x29, x6, 0x4 [fu_lock,fu_unlock]
+  1.1%    884    1273.6     432.1  800001d4  LSU FLW f1, x10, 0x0 [fu_lock,fu_unlock]
+  1.0%    884     611.8     205.2  80000108  LSU LW x6, x6, 0x8 [fu_lock,fu_unlock]
+by unit: count, avg exec, share of warp time
+  ALU: 73601 13.5 51.6%
+  SFU: 15581 21.4 5.8%
+  LSU: 27672 242.2 38.9%
+  FPU: 7072 22.3 3.7%
+chip-wide commits of 8000022c,80000230,80000234,80000238: 28224, from 40155 to 273000 (8.2 cycles apart on average); exec median 109, p90 292, max 815

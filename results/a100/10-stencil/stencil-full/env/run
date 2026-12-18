@@ -1,0 +1,97 @@
+#!/bin/bash
+# Parboil stencil (bench/parboil/stencil) on the full A100 chip, both simulators.
+#   experiments/10-stencil/run [--gpu a100] [name]          -> results/<gpu>/10-stencil/<name>/ (default stencil-<UTC date>)
+#   python3 experiments/10-stencil/table.py results/<gpu>/10-stencil/<name>       -> results.csv, metrics/, SUMMARY table
+#
+# Configuration (full chip, see README.md): Vortex profile a100_full_novm (108 cores, VM off);
+# GPGPU-Sim gpus/<gpu>/gpgpusim-full (108 SMs, L1 MSHRs matched to Vortex's 256).
+# Every point runs with 1 and 2 kernel launches (ITERS); per-launch numbers are the difference, so
+# set-up, copies and the first launch's cold misses cancel. Vortex runs once per counter class
+# (CLASSES: 1 core, 4 L1, 5 L2, 7 DRAM); cycles must agree across classes (checked by table.py).
+#
+# Resumable: rerun with the same name and finished (PASSED) runs are skipped. The inputs that define the
+# results (kernel, host, configs, profile, image) are fingerprinted; a resume with different ones stops.
+# Env: POINTS (lines "label nx ny nz tx [iters]", iters e.g. 1,2 or 1; default ITERS), ITERS ("1 2"), CLASSES ("1 4 5 7"), SIMS ("vortex gpgpusim"),
+#      PAR (parallel containers, default 4), TIME_LIMIT (s per run, default 3600), IMAGE,
+#      CHECKPOINT=git: commit and push the run folder after every finished job (survives container loss).
+source "$(dirname "$0")/../common/env.sh"
+SIMS=${SIMS:-vortex gpgpusim}; CLASSES=${CLASSES:-1 4 5 7}; ITERS=${ITERS:-1 2}
+VX_PROFILE=${VX_FULL_PROFILE:-${VX_PROFILE%_ocl}_full_novm}
+GS_CFG=/work/$GDIR/gpgpusim-full
+[ -f "$GDIR/vortex/$VX_PROFILE.json" ] || { echo "no $GDIR/vortex/$VX_PROFILE.json" >&2; exit 2; }
+[ -f "$GDIR/gpgpusim-full/gpgpusim.config" ] || { echo "no $GDIR/gpgpusim-full (run $GDIR/make-full-config)" >&2; exit 2; }
+export VX_PROFILE GS_CFG TIME_LIMIT=${TIME_LIMIT:-3600}
+NAME=${1:-stencil-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
+B=bench/parboil/stencil; DATA=$B/data
+
+# Points. 128x128x32 is Parboil's own small input; the others are generated (gen-input.py).
+# Two grids of nx*ny*nz floats: s128 4 MB and m256 8 MB stay in the 40 MB L2; l256 50 MB does not.
+# Vortex run time on 4 CPUs (stencil-probe): about 26 min per launch at s128, growing with the points, so
+# l256 (12x s128) runs one launch only (per_launch column says so; ~5 h per run, TIME_LIMIT must allow it).
+POINTS=${POINTS:-"s128 128 128 32 128 1,2
+m256 256 256 16 128 1,2
+l256 256 256 96 128 1"}
+
+docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "docker or image $IMAGE not available (start dockerd; env/build.sh)" >&2; exit 2; }
+# ---- fingerprint (resume safety) ----
+fp=$( { cat $B/kernel.cl $B/*.c $B/*.cc $B/*.h "$GDIR/vortex/$VX_PROFILE.json" \
+          "$GDIR/gpgpusim-full/gpgpusim.config" experiments/common/stencil-one;
+        echo "$IMAGE $(docker image inspect "$IMAGE" --format '{{.Id}}' 2>/dev/null)"; } | shasum -a 256 | cut -c1-16)
+if [ -f "$OUT/env/FINGERPRINT" ]; then
+  [ "$(cat "$OUT/env/FINGERPRINT")" = "$fp" ] || { echo "$OUT was run with other inputs (FINGERPRINT); use a new name" >&2; exit 2; }
+  echo "resuming $OUT"
+else
+  mkdir -p "$OUT/raw" "$OUT/rows"; versions "$OUT"; echo "$fp" > "$OUT/env/FINGERPRINT"
+  cp experiments/common/stencil-one "$SELF" "$HERE/table.py" "$OUT/env/"
+  cp "$GDIR/gpgpusim-full/gpgpusim.config" "$OUT/env/gpgpusim-full.config"
+  srctar -C $B --exclude=data --exclude='*.bin' -czf "$OUT/env/stencil-src.tar.gz" .
+  { echo "vortex profile  $VX_PROFILE"; echo "gpgpu-sim cfg   $GDIR/gpgpusim-full"
+    echo "vortex classes  $CLASSES"; echo "iterations      $ITERS"; } >> "$OUT/env/VERSIONS"
+fi
+mkdir -p logs "$DATA"
+
+# ---- inputs ----
+: > "$OUT/env/inputs.sha256.new"
+while read -r label nx ny nz tx _; do
+  [ -n "$label" ] || continue
+  f=$DATA/${nx}x${ny}x${nz}.bin
+  if [ ! -f "$f" ]; then
+    if [ -f "$B/${nx}x${ny}x${nz}.bin" ]; then cp "$B/${nx}x${ny}x${nz}.bin" "$f"
+    else python3 $B/gen-input.py "$nx" "$ny" "$nz" "$f"; fi
+  fi
+  (cd $DATA && shasum -a 256 "$(basename "$f")") >> "$OUT/env/inputs.sha256.new"
+done <<< "$POINTS"
+sort -u "$OUT/env/inputs.sha256.new" "$OUT/env/inputs.sha256" 2>/dev/null > "$OUT/env/inputs.tmp"; rm "$OUT/env/inputs.sha256.new"
+mv "$OUT/env/inputs.tmp" "$OUT/env/inputs.sha256"
+{ cat "$OUT/env/points.txt" 2>/dev/null; echo "$POINTS"; } | awk 'NF && !seen[$1 FS $5]++' > "$OUT/env/points.tmp" && mv "$OUT/env/points.tmp" "$OUT/env/points.txt"
+
+# ---- jobs ----
+jobs=$OUT/env/jobs.txt; echo "# $(date -u +%Y-%m-%dT%H:%M:%SZ) TIME_LIMIT=$TIME_LIMIT" >> "$jobs"; first=$(wc -l < "$jobs")
+while read -r label nx ny nz tx its; do
+  [ -n "$label" ] || continue
+  iters=${its:-$ITERS}
+  for it in ${iters//,/ }; do
+    opts="$nx $ny $nz $it $tx -i /work/$DATA/${nx}x${ny}x${nz}.bin"
+    for sim in $SIMS; do
+      if [ "$sim" = vortex ]; then for c in $CLASSES; do echo "vortex $label-t$tx-i$it-c$c $c $opts" >> "$jobs"; done
+      else echo "gpgpusim $label-t$tx-i$it - $opts" >> "$jobs"; fi
+    done
+  done
+done <<< "$POINTS"
+echo "$(tail -n +$((first + 1)) "$jobs" | wc -l) runs; $(cat "$OUT"/rows/*.txt 2>/dev/null | grep -c status=PASSED) already passed; log logs/$NAME.log"
+
+checkpoint() {  # commit and push this run folder (serialised); best effort
+  [ "${CHECKPOINT:-}" = git ] || return 0
+  ( flock 9
+    git add "$OUT" && git commit -q -m "10-stencil: $NAME, $1" -- "$OUT" >/dev/null 2>&1 && \
+      for i in 1 2 3 4; do git -c push.negotiate=true push -q 2>/dev/null && break; sleep $((i * 5)); done
+  ) 9> "logs/$NAME.lock"
+}
+export W OUT NAME IMAGE CHECKPOINT
+export -f checkpoint
+tail -n +$((first + 1)) "$jobs" | xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; id=$1; c=$2; shift 2
+  drun --name "st-$GPU-$sim-$id" -e TIME_LIMIT="$TIME_LIMIT" "$IMAGE" /work/experiments/common/stencil-one "$W" "$sim" "$sim-$id" "$*" "$c"
+  checkpoint "$sim-$id"' >> "logs/$NAME.log" 2>&1
+echo "STENCIL-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"
+echo "done: $(grep -l status=PASSED "$OUT"/rows/*.txt 2>/dev/null | wc -l) runs PASSED in $OUT"
+checkpoint "all jobs finished"

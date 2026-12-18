@@ -13,3 +13,4 @@ bench/rodinia/bfs/graph2M.txt
 
 # macOS Finder
 .DS_Store
+bench/parboil/stencil/data/

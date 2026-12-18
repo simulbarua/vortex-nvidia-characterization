@@ -1,0 +1,1 @@
+status=PASSED wall_s=258 launches=1 cycles=18376 warp_instrs=1934464

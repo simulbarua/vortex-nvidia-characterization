@@ -1,0 +1,5 @@
+OK   vortex nostore-c108-t128 i1: cycles equal across classes [1, 5]  [c1=39734, c5=39734]
+OK   vortex nostore-c8-t128 i1: cycles equal across classes [1]  [c1=125370]
+OK   vortex nostore-c1-t128 i1: cycles equal across classes [1]  [c1=859633]
+OK   vortex nostore-c27-t128 i1: cycles equal across classes [1]  [c1=49976]
+OK   vortex nostore-c108-lsu32-t128 i1: cycles equal across classes [1]  [c1=27477]

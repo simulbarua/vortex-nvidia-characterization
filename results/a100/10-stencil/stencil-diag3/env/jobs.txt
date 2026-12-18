@@ -1,0 +1,12 @@
+vortex c8-sock4-t128-i1-c1 1 NUM_CORES=8,SOCKET_SIZE=4 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-sock4-t128-i1-c5 5 NUM_CORES=8,SOCKET_SIZE=4 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-clu2-t128-i1-c1 1 NUM_CLUSTERS=2,NUM_CORES=4 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-clu2-t128-i1-c5 5 NUM_CLUSTERS=2,NUM_CORES=4 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-link0-t128-i1-c1 1 NUM_CORES=8,L2_LINK_LATENCY=0 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-link0-t128-i1-c5 5 NUM_CORES=8,L2_LINK_LATENCY=0 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-mem64-t128-i1-c1 1 NUM_CORES=8,PLATFORM_MEMORY_NUM_BANKS=64 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex c8-mem64-t128-i1-c5 5 NUM_CORES=8,PLATFORM_MEMORY_NUM_BANKS=64 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex sock4-t128-i1-c1 1 SOCKET_SIZE=4 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex clu4-t128-i1-c1 1 NUM_CLUSTERS=4,NUM_CORES=27 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex link0-t128-i1-c1 1 L2_LINK_LATENCY=0 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex mem64-t128-i1-c1 1 PLATFORM_MEMORY_NUM_BANKS=64 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
