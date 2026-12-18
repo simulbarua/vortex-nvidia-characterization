@@ -1,0 +1,7 @@
+10|vx-bfs-g65536-c8-dtlb64|vortex|run|NUM_CORES=8,DTLB_SIZE=64|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c8-dtlb256|vortex|run|NUM_CORES=8,DTLB_SIZE=256|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c8-walkers8|vortex|run|NUM_CORES=8,PTW_NUM_WALKERS=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c8-l2tlblat1|vortex|run|NUM_CORES=8,L2_TLB_LATENCY=1|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c8-l2tlb4096|vortex|run|NUM_CORES=8,L2_TLB_SIZE=4096|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c1-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc
+10|vx-bfs-g65536-c1-dtlb256|vortex|run|DTLB_SIZE=256|||/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc

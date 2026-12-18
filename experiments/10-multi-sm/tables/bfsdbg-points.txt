@@ -1,0 +1,2 @@
+bfs-g16384|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph16384.txt|main.cc|10|10
+bfs-g32768|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph32768.txt|main.cc|10|10

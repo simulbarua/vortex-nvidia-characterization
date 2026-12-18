@@ -17,7 +17,9 @@ the results of each GPU are summarised in `results/<gpu>/<experiment>/README.md`
 | 06 | `06-vortex-knobs/run` | Vortex one-setting tests on Rodinia points | ~30 min |
 | 07 | `07-dram/run-bw`, `run-rodinia` | DRAM bandwidth (TLB, VM off); DRAM-sized Rodinia inputs | ~1.5 h; ~10 h (GPGPU-Sim BFS 2M) |
 | 08 | `08-sweep/run` | one-setting sensitivity sweep, both simulators (`table.py`, `compare.py`) | ~6 h (421 runs) |
-| 09 | `09-gemm/run` | SGEMM naive and tiled, N=128-512, both simulators; Vortex lane and barrier variants (`table.py`) | ~20 min (N≤256, 4 CPUs); N=512 ~1 h |
+| 09 | `09-gemm/run` | SGEMM naive and tiled, N=128-512, both simulators; Vortex lane and barrier variants (`table.py`). Exploratory; not used in the report | ~20 min (N≤256, 4 CPUs); N=512 ~1 h |
+| 10 | `10-multi-sm/run <part>` | the same programs on 1, 2, 4 and 8 SMs, both simulators; Vortex as shipped and with the patched set-up code; TLB settings; loaded memory with 1 to 32 DRAM channels (`table.py`) | 5 min to 6 h per part; ~16 h for all 19 parts |
+| 11 | `11-debug-log/run <log>` | SimX debug logs on 1 and 8 SMs and the scripts that read them: L2 requests per line, where a warp waits, TLB misses per cycle | ~10 min (triad); ~1.5 h per BFS log |
 
 Examples:
 
@@ -26,7 +28,10 @@ experiments/05-rodinia/run                                   # A100, results/a10
 python3 experiments/05-rodinia/table.py results/a100/05-rodinia/rodinia-<date>
 VX_LIB=bench/libs/kernel-riscv64-barrier-opt2.bc SIMS=vortex experiments/05-rodinia/run rodinia-inl
 experiments/08-sweep/run --gpu h100                          # after tools/new-gpu h100 and tools/calibrate h100 --apply
+experiments/10-multi-sm/run pilot                            # 1, 2, 4, 8 SMs; `run` alone lists the parts
 ```
+
+[`../REPRODUCE.md`](../REPRODUCE.md) lists, for every result, the command, the time and the numbers to expect.
 
 The table scripts read the raw logs under `<run>/raw/`, which stay on the machine that ran them (not in
 git); `rows/` keeps one summary line per run. A sweep resumed under the same name checks that its

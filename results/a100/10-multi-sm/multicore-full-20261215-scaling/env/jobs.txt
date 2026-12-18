@@ -1,0 +1,32 @@
+60|vx-gaussian-s256-c1|vortex|run||||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c2|vortex|run|NUM_CORES=2|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c4|vortex|run|NUM_CORES=4|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c8|vortex|run|NUM_CORES=8|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+50|gs-gaussian-s256-c1|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+50|vx-bfs-g262144-c1|vortex|run||||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+50|gs-gaussian-s256-c2|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c2|/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+50|vx-bfs-g262144-c2|vortex|run|NUM_CORES=2|||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+50|gs-gaussian-s256-c4|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c4|/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+50|vx-bfs-g262144-c4|vortex|run|NUM_CORES=4|||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+50|gs-gaussian-s256-c8|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c8|/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+50|vx-bfs-g262144-c8|vortex|run|NUM_CORES=8|||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+35|gs-nw-n2048-c1|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/nw|-n 2048 -p 10|main.cc
+35|gs-nw-n2048-c2|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c2|/work/rodinia/nw|-n 2048 -p 10|main.cc
+35|gs-nw-n2048-c4|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c4|/work/rodinia/nw|-n 2048 -p 10|main.cc
+35|gs-nw-n2048-c8|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c8|/work/rodinia/nw|-n 2048 -p 10|main.cc
+30|vx-nw-n2048-c1|vortex|run||||/work/rodinia/nw|-n 2048 -p 10|main.cc
+30|vx-nw-n2048-c2|vortex|run|NUM_CORES=2|||/work/rodinia/nw|-n 2048 -p 10|main.cc
+30|vx-nw-n2048-c4|vortex|run|NUM_CORES=4|||/work/rodinia/nw|-n 2048 -p 10|main.cc
+30|vx-nw-n2048-c8|vortex|run|NUM_CORES=8|||/work/rodinia/nw|-n 2048 -p 10|main.cc
+20|gs-bfs-g262144-c1|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+20|gs-bfs-g262144-c2|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c2|/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+20|gs-bfs-g262144-c4|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c4|/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+20|gs-bfs-g262144-c8|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c8|/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+8|vx-gaussian-s128-c1|vortex|run||||/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+8|vx-gaussian-s128-c2|vortex|run|NUM_CORES=2|||/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+8|vx-gaussian-s128-c4|vortex|run|NUM_CORES=4|||/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+8|vx-gaussian-s128-c8|vortex|run|NUM_CORES=8|||/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+6|gs-gaussian-s128-c1|gpgpusim|run|||/work/configs/A100_VX1C|/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+6|gs-gaussian-s128-c2|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c2|/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+6|gs-gaussian-s128-c4|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c4|/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp
+6|gs-gaussian-s128-c8|gpgpusim|run|||/work/results/multicore-full-20261215-scaling/configs/c8|/work/rodinia/gaussian|-q -s 128|main.cc clutils.cpp utils.cpp

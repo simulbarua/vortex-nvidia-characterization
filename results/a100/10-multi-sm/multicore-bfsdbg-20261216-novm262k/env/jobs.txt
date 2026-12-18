@@ -1,0 +1,2 @@
+50|vx-bfs-g262144-c1|vortex|run||a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc
+50|vx-bfs-g262144-c8|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/rodinia/bfs|/work/rodinia/bfs/graph262144.txt|main.cc

@@ -1,7 +1,7 @@
 # Results
 
 One folder per GPU (`results/<gpu>/`), holding that GPU's report (`REPORT.md`), its step-by-step results
-(`RESULTS.md`) and an index (`README.md`); one folder per experiment inside it (`01-latency` … `08-sweep`, the
+(`RESULTS.md`) and an index (`README.md`); one folder per experiment inside it (`01-latency` … `11-debug-log`, the
 same names as `experiments/`, plus `checks/`), and one folder per run inside that. The drivers write
 `results/<gpu>/<experiment>/<name>/`. Each experiment folder has a README.md: what was found, and a
 table of its runs. Each run folder keeps its write-up (SUMMARY.md, FINDINGS.md or README.md), its per-run rows and CSV tables, and `env/`: the
@@ -49,6 +49,9 @@ That limit changed only the 32-item resident-warp points (`rwarp-20261123-cta64`
 | `08-sweep/sweep-20261126-baropt` | the sweep's NW/Hotspot points on Vortex with the inlined barrier | `VX_LIB=... FILTER=... experiments/08-sweep/run` |
 | `checks/mac-verify-20261125` | second host gives the same cycles as the first | (check only) |
 | `checks/repo-verify-20261127` | the repo's drivers rerun 11 sweep points, Rodinia NW 512 (inlined) and the latency test: same cycles | (check only) |
+| `09-gemm/gemm-20261202`, `gemm-n512-20261202` | SGEMM, naive and tiled (exploratory; not used in the report) | `experiments/09-gemm/run` |
+| `10-multi-sm/multicore-*` (19 folders, 15-16 Dec) | 1 to 8 SMs: scaling, the set-up patch, TLB settings, loaded memory. Index and old names: `a100/10-multi-sm/README.md` | `experiments/10-multi-sm/run <part>` |
+| `10-multi-sm/multicore-pilot-20261215-dbg`, `multicore-bfsdbg-20261216` | outputs of the debug-log scripts (the logs are not in git) | `experiments/11-debug-log/run <log>` |
 
 New runs from `experiments/04-resident-warps/run-wgcost` go to `04-resident-warps/`; the A100 one was part of
 the Rodinia follow-up and is in `06-vortex-knobs/`.

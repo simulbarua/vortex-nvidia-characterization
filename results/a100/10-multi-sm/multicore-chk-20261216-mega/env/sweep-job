@@ -1,0 +1,25 @@
+#!/bin/bash
+# Host side of one sweep job (called by ubench/sensitivity-sweep with one jobs.txt line).
+# Skips the job if its row already says PASSED. Needs I, OUT, W from the caller.
+set -uo pipefail
+IFS='|' read -r min id sim kind vx prof gcfg app opts srcs <<< "$1"
+grep -q 'status=PASSED' "$OUT/rows/$id.txt" 2>/dev/null && { echo "skip $id (passed)"; exit 0; }
+a=(run --rm --platform linux/amd64 --name "sw-$id" -v "$PWD:/work" -e TIME_LIMIT="${LIM:-21600}")
+if [ "$sim" = vortex ]; then
+  a+=(-e "VXCFG=$vx")
+  [ -n "${VX_LIB:-}" ] && a+=(-v "$PWD/$VX_LIB:/opt/vortex-tools/pocl/share/pocl/kernel-riscv64.bc:ro")
+  # optional: replace POCL's kernel set-up source (vortex-patches/kernel_main.*.c)
+  [ -n "${VX_KMAIN:-}" ] && a+=(-v "$PWD/$VX_KMAIN:/opt/vortex-tools/pocl/share/pocl/vortex/kernel_main.c:ro")
+  [ -n "$prof" ] && a+=(-v "$PWD/vortex-profiles/$prof.json:/opt/vortex/profiles/$prof.json:ro" -e "PROFILE=$prof")
+  # optional: extra environment for the Vortex runtime, e.g. VX_ENV="VORTEX_VM_MEGAPAGE_HEAP=1"
+  for e in ${VX_ENV:-}; do a+=(-e "$e"); done
+else
+  a+=(-e "GS_CFG=$gcfg")
+fi
+echo "start $id $(date -u +%T)"
+if [ "$kind" = chase ]; then
+  docker "${a[@]}" "$I" /work/ubench/sweep-chase "$W" "$sim" "$id"
+else
+  docker "${a[@]}" "$I" /work/ubench/sweep-one "$W" "$sim" "$app" "$id" "$opts" $srcs
+fi
+echo "end $id rc=$? $(date -u +%T) $(cat "$OUT/rows/$id.txt" 2>/dev/null)"

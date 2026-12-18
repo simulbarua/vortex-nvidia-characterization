@@ -1,0 +1,2 @@
+nw-n1024|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc|9|13
+hotspot-r256|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc|3|2

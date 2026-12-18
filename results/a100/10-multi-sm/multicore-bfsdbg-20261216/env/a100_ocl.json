@@ -1,0 +1,19 @@
+{
+  "name": "a100_ocl",
+  "extends": "a100",
+  "description": "CMPE214 test: the a100 profile cut to one core, with tensor cores off (OpenCL does not use them; at ccf811e1 SimX does not compile the TCU WGMMA path without WGMMA).",
+  "core": {
+    "VX_CFG_EXT_TCU_ENABLE": false,
+    "VX_CFG_TCU_TF32_ENABLE": false,
+    "VX_CFG_TCU_INT8_ENABLE": false,
+    "VX_CFG_TCU_INT4_ENABLE": false,
+    "VX_CFG_TCU_SPARSE_ENABLE": false
+  },
+  "chip": {
+    "VX_CFG_NUM_CORES": 1
+  },
+  "sources": {
+    "EXT_TCU_ENABLE": "Off: OpenCL kernels never use the tensor cores, and tcu_unit.cpp at ccf811e1 calls decode_descs outside VX_CFG_TCU_WGMMA_ENABLE; its TF32/INT8/INT4/SPARSE options go off with it (decode.cpp requires EXT_TCU for them)",
+    "NUM_CORES": "One core (one SM) per simulation for the CMPE214 matched-config test"
+  }
+}

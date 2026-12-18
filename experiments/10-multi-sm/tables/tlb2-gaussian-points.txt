@@ -1,0 +1,1 @@
+gaussian-s256|/work/bench/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp|60|50

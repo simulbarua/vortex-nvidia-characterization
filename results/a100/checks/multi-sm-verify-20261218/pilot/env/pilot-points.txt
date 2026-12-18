@@ -1,0 +1,7 @@
+nw-n1024|/work/bench/rodinia/nw|-n 1024 -p 10|main.cc|9|13
+bfs-g65536|/work/bench/rodinia/bfs|/work/bench/rodinia/bfs/graph65536.txt|main.cc|5|5
+hotspot-r256|/work/bench/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc|3|2
+nw-n512|/work/bench/rodinia/nw|-n 512 -p 10|main.cc|2|2
+gaussian-s64|/work/bench/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp|1|1
+triad-1m-r1|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc|1|1
+triad-1m-r2|/work/bench/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc|2|2

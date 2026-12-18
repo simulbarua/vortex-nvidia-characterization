@@ -8,8 +8,13 @@ logs/
 results/**/raw/
 results/**/raw-logs*.tar.gz
 results/**/raw.tar.gz
+# SimX debug logs (experiments/11-debug-log; hundreds of MB each)
+results/**/sim.log.gz
 # Large generated inputs (bench/rodinia/bfs/make-graphs)
 bench/rodinia/bfs/graph2M.txt
+bench/rodinia/bfs/graph16384.txt
+bench/rodinia/bfs/graph32768.txt
+bench/rodinia/bfs/graph262144.txt
 
 # macOS Finder
 .DS_Store

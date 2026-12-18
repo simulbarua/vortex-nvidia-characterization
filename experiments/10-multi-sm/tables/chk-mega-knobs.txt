@@ -1,0 +1,2 @@
+c1|vx|||
+c8|vx|NUM_CORES=8||

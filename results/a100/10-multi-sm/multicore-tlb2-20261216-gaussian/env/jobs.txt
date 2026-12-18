@@ -1,0 +1,6 @@
+60|vx-gaussian-s256-c1-dtlb64|vortex|run|DTLB_SIZE=64|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c8-dtlb64|vortex|run|NUM_CORES=8,DTLB_SIZE=64|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c1-dtlb256|vortex|run|DTLB_SIZE=256|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c8-dtlb256|vortex|run|NUM_CORES=8,DTLB_SIZE=256|||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c1-novm|vortex|run||a100_ocl_novm||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp
+60|vx-gaussian-s256-c8-novm|vortex|run|NUM_CORES=8|a100_ocl_novm||/work/rodinia/gaussian|-q -s 256|main.cc clutils.cpp utils.cpp

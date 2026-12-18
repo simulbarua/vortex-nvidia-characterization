@@ -1,0 +1,7 @@
+PERF: scheduler: idle=38%, occupancy=58.3 (91%), simt_util=23.2 (72%)
+PERF: stalls: fetch=17%, ibuf=2%, scrb=79%, opds=0%, alu=0%, lsu=0%, sfu=0%, fpu=0%
+PERF: inst_mix: alu=59%, lsu=24%, sfu=18%, fpu=0%
+PERF: branches: total=111681, divergent=3049 (rate=3%)
+PERF: memory: ifetch_lat=10.96, load_lat=51.17, loads=1554980, stores=396916
+PERF: instrs=362904, cycles=326608, IPC=1.111
+Passed!

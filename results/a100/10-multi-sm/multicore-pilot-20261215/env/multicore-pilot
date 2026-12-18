@@ -1,0 +1,75 @@
+#!/bin/bash
+# Multi-core pilot: do both simulators run the same OpenCL programs on 1, 2, 4 and 8 cores (SMs)?
+# Vortex: -DVX_CFG_NUM_CORES=N on profile a100_ocl. GPGPU-Sim: A100_VX1C with -gpgpu_n_clusters N.
+# L2 (40 MB) and DRAM (32 channels) stay at the full-chip values, shared by all cores.
+# One extra Vortex-only setting: 4 cores with DCACHE_MSHR_SIZE=16 (4 banks x 16 = 64 L1 MSHRs, GPGPU-Sim's total).
+#   ubench/multicore-pilot                 all jobs (jobs whose row already says PASSED are skipped)
+#   FILTER=<regex> ubench/multicore-pilot  only job ids matching the regex
+#   DRY=1 ubench/multicore-pilot           write jobs.txt and configs, run nothing
+#   KNOBS_FILE=<file> POINTS_FILE=<file>   replace the knob or point table (same columns as below)
+# Results: results/$NAME/ (rows/<id>.txt, raw/<id>/), log logs/$NAME.log. Uses ubench/sweep-job and sweep-one.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+I=vnc-env:profile-test-cta64; NAME=${NAME:-multicore-pilot-20261215}; VX_LIB=${VX_LIB:-}; OUT=results/$NAME; W=/work/$OUT
+mkdir -p "$OUT/env" "$OUT/configs" "$OUT/rows" "$OUT/raw" logs
+
+# knob | applies to (both/vx/gs) | Vortex -DVX_CFG_ overrides | Vortex profile | GPGPU-Sim edits
+KNOBS=${KNOBS_FILE:+$(cat "$KNOBS_FILE")}
+KNOBS=${KNOBS:-$(cat <<K
+c1|both|||
+c2|both|NUM_CORES=2||gpgpu_n_clusters=2
+c4|both|NUM_CORES=4||gpgpu_n_clusters=4
+c8|both|NUM_CORES=8||gpgpu_n_clusters=8
+c4-mshr16|vx|NUM_CORES=4,DCACHE_MSHR_SIZE=16||
+K
+)}
+# point | app dir | program options | host sources | minutes Vortex | minutes GPGPU-Sim (for ordering)
+POINTS=${POINTS_FILE:+$(cat "$POINTS_FILE")}
+POINTS=${POINTS:-$(cat <<P
+nw-n1024|/work/rodinia/nw|-n 1024 -p 10|main.cc|9|13
+bfs-g65536|/work/rodinia/bfs|/work/rodinia/bfs/graph65536.txt|main.cc|5|5
+hotspot-r256|/work/rodinia/hotspot|-r 256 -c 256 -y 2 -i 4 -b 16|main.cc|3|2
+nw-n512|/work/rodinia/nw|-n 512 -p 10|main.cc|2|2
+gaussian-s64|/work/rodinia/gaussian|-q -s 64|main.cc clutils.cpp utils.cpp|1|1
+triad-1m-r1|/work/ubench/stream|-k triad -n 262144 -l 256 -r 1|main.cc|1|1
+triad-1m-r2|/work/ubench/stream|-k triad -n 262144 -l 256 -r 2|main.cc|2|2
+P
+)}
+
+# GPGPU-Sim config per knob: A100_VX1C with the knob's lines replaced
+while IFS='|' read -r k sc vx prof gs; do
+  [ -n "$gs" ] || continue
+  c=$OUT/configs/$k; mkdir -p "$c"; cp configs/A100_VX1C/gpgpusim.config "$c/"
+  IFS=';' read -ra eds <<< "$gs"
+  for e in "${eds[@]}"; do
+    n=${e%%=*}; v=${e#*=}
+    grep -q -E "^-${n}( |\$)" "$c/gpgpusim.config" || { echo "no -$n in A100_VX1C" >&2; exit 1; }
+    sed -i '' -E "s#^-${n}( .*)?\$#-${n} ${v}#" "$c/gpgpusim.config"
+  done
+  echo "# multicore pilot knob $k: $gs" >> "$c/gpgpusim.config"
+done <<< "$KNOBS"
+
+# jobs: minutes | id | sim | kind | Vortex overrides | Vortex profile | GPGPU-Sim config | app | options | sources
+J=$OUT/env/jobs.txt; : > "$J.tmp"
+gscfg() { [ -d "$OUT/configs/$1" ] && echo "$W/configs/$1" || echo /work/configs/A100_VX1C; }
+while IFS='|' read -r k sc vx prof gs; do
+  while IFS='|' read -r p app opts srcs mv mg; do
+    [ "$sc" != gs ] && echo "$mv|vx-$p-$k|vortex|run|$vx|$prof||$app|$opts|$srcs" >> "$J.tmp"
+    [ "$sc" != vx ] && echo "$mg|gs-$p-$k|gpgpusim|run|||$(gscfg $k)|$app|$opts|$srcs" >> "$J.tmp"
+  done <<< "$POINTS"
+done <<< "$KNOBS"
+sort -t'|' -k1,1nr -s "$J.tmp" > "$J"; rm "$J.tmp"
+echo "$(wc -l < "$J") jobs in $J"
+
+cp "$0" ubench/sweep-one ubench/sweep-job vortex/profiles/a100_ocl.json configs/A100_VX1C/gpgpusim.config \
+   env/SOURCE-COMMITS "$OUT/env/" 2>/dev/null
+[ -n "${DRY:-}" ] && exit 0
+{
+  echo "date_utc  $(date -u +%Y-%m-%dT%H:%M:%SZ) start${FILTER:+ (FILTER=$FILTER)}"
+  echo "image     $I $(docker image inspect $I --format '{{.Id}}')"
+  echo "vxlib     ${VX_LIB:-as shipped in the image}"
+  echo "host      Mac, Colima + Rosetta (linux/amd64), $(docker info --format '{{.NCPU}}') CPUs, ${PAR:-8} jobs at a time"
+} >> "$OUT/env/VERSIONS"
+export I OUT W VX_LIB
+grep -E -- "${FILTER:-.}" "$J" | tr '\n' '\0' | xargs -0 -P "${PAR:-8}" -n 1 bash ubench/sweep-job >> "logs/$NAME.log" 2>&1
+echo "PILOT-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)${FILTER:+ (FILTER=$FILTER)}" | tee -a "$OUT/env/VERSIONS" >> "logs/$NAME.log"
