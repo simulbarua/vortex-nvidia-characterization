@@ -97,3 +97,8 @@ The ceiling is a hot spot on **one global address**: before each work-group batc
 code copies 4 launch-argument words into the same global variable. That is 28,224 stores at any core
 count, serialized at one every ~8.4 cycles chip-wide = ~237K cycles, the 8-to-108-core floor. Details and
 numbers in `../stencil-trace/README.md`. Not L2 capacity, banks, MSHRs, link or DRAM.
+
+## Fixed (`../stencil-nostore/`)
+
+Storing the arguments only when they differ (patched POCL `kernel_main.c`) takes 108 cores from 259,784
+to 39,734 cycles: the gap falls from 42.6x to 6.5x and Vortex scales 21.6x from 1 to 108 cores.

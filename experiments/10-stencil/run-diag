@@ -5,12 +5,14 @@
 # VARIANTS lines: "label nx ny nz tx sims classes vortex-settings gpgpusim-sms"
 #   sims: vx, gs or vx+gs; classes: Vortex counter classes (comma list); vortex-settings: NAME=v,... or -
 #   (added as -DVX_CFG_NAME=v on top of the full-chip profile); gpgpusim-sms: 108 (gpgpusim-full) or any SM count (a sed copy in env/gs-<n>sm).
+# KMAIN=<file>: mount it over POCL's Vortex kernel_main.c (e.g. bench/libs/vortex-kernel_main-setup-nostore.c).
 # One launch per run (per_launch column: set-up included). Same resume and CHECKPOINT=git rules as run.
 source "$(dirname "$0")/../common/env.sh"
 VX_PROFILE=${VX_FULL_PROFILE:-${VX_PROFILE%_ocl}_full_novm}
 export VX_PROFILE TIME_LIMIT=${TIME_LIMIT:-7200}
 NAME=${1:-stencil-diag-$(date -u +%Y%m%d)}; OUT=$RES/$NAME; W=/work/$OUT
 B=bench/parboil/stencil; DATA=$B/data
+KMOUNT=""; [ -n "${KMAIN:-}" ] && KMOUNT="-v $REPO/$KMAIN:/opt/vortex-tools/pocl/share/pocl/vortex/kernel_main.c:ro"
 docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "docker or image $IMAGE not available" >&2; exit 2; }
 VARIANTS=${VARIANTS:-"base 128 128 16 128 vx+gs 1,4,5,7 - 108
 onecore 128 128 16 128 vx+gs 1,4,5,7 NUM_CORES=1 1
@@ -23,7 +25,7 @@ cores8 128 128 16 128 vx+gs 1,5 NUM_CORES=8 8
 cores27 128 128 16 128 vx+gs 1,5 NUM_CORES=27 27
 onecore-lsu32 128 128 16 128 vx 1,5 NUM_CORES=1,NUM_LSU_LANES=32 -"}
 mkdir -p "$OUT/raw" "$OUT/rows" logs "$DATA"
-[ -f "$OUT/env/VERSIONS" ] || { versions "$OUT"; cp "$SELF" experiments/common/stencil-one "$HERE/table.py" "$OUT/env/"; }
+[ -f "$OUT/env/VERSIONS" ] || { versions "$OUT"; [ -n "${KMAIN:-}" ] && cp "$KMAIN" "$OUT/env/"; cp "$SELF" experiments/common/stencil-one "$HERE/table.py" "$OUT/env/"; }
 echo "$VARIANTS" > "$OUT/env/variants.txt"
 : > "$OUT/env/points.txt"; jobs=$OUT/env/jobs.txt; : > "$jobs"
 while read -r label nx ny nz tx sims classes vx gs; do
@@ -40,12 +42,12 @@ done <<< "$VARIANTS"
 checkpoint() { [ "${CHECKPOINT:-}" = git ] || return 0
   ( flock 9; git add "$OUT" && git commit -q -m "10-stencil: $NAME, $1" -- "$OUT" >/dev/null 2>&1 && \
       for i in 1 2 3 4; do git -c push.negotiate=true push -q 2>/dev/null && break; sleep $((i * 5)); done ) 9> "logs/$NAME.lock"; }
-export W OUT NAME IMAGE CHECKPOINT GDIR; export -f checkpoint
+export W OUT NAME IMAGE CHECKPOINT GDIR KMOUNT; export -f checkpoint
 echo "$(wc -l < "$jobs") runs; log logs/$NAME.log"
 xargs -P "${PAR:-4}" -L 1 bash -c 'sim=$0; id=$1; c=$2; vx=$3; gs=$4; shift 4
   cfg=$(echo "$vx" | sed "s/^-$//" | tr "," "\n" | sed "/^$/d; s/^/-DVX_CFG_/" | tr "\n" " ")
   g=/work/$GDIR/gpgpusim-full; [ "$gs" = 108 ] || g=$W/env/gs-${gs}sm
-  drun --name "sd-$sim-$id" -e TIME_LIMIT="$TIME_LIMIT" -e CONFIGS="$cfg" -e GS_CFG="$g" "$IMAGE" \
+  drun --name "sd-$sim-$id" $KMOUNT -e TIME_LIMIT="$TIME_LIMIT" -e CONFIGS="$cfg" -e GS_CFG="$g" "$IMAGE" \
     /work/experiments/common/stencil-one "$W" "$sim" "$sim-$id" "$*" "$c"
   checkpoint "$sim-$id"' < "$jobs" >> "logs/$NAME.log" 2>&1
 echo "DIAG-DONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/env/VERSIONS"

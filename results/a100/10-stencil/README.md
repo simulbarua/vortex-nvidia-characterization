@@ -8,6 +8,7 @@ Vortex runs 2-2.7x the instructions and 3.5-10x the memory operations and waits 
 
 | Run | What |
 |---|---|
+| `stencil-nostore/` | Argument-store fix (patched POCL `kernel_main.c`): 108 cores 259,784 -> 39,734 cycles, gap 42.6x -> 6.5x, all PASSED (`README.md`) |
 | `stencil-trace/` | SimX commit trace (8 and 108 cores): the floor is every warp storing the launch arguments to one global address, 28,224 stores serialized (`README.md`) |
 | `stencil-diag/`, `stencil-diag2/` | 128x128x16 diagnostics, 30 runs PASSED: not L2 contention; Vortex stops scaling at ~8 cores (1 core 5.3x, 108 cores 42.6x) (`stencil-diag/SUMMARY.md`) |
 | `stencil-full/` | 256x256x16 (8 MB, L2) and 256x256x96 (50 MB), 15 runs PASSED: Vortex 52.4x and 52.0x GPGPU-Sim's cycles; neither DRAM-bound (`SUMMARY.md`) |
