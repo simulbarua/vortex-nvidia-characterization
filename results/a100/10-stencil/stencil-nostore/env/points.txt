@@ -1,0 +1,5 @@
+nostore-c108 128 128 16 128 1
+nostore-c8 128 128 16 128 1
+nostore-c1 128 128 16 128 1
+nostore-c27 128 128 16 128 1
+nostore-c108-lsu32 128 128 16 128 1

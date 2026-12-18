@@ -1,0 +1,7 @@
+date_utc        2026-12-18T02:27:15Z
+gpu             a100 (vortex a100_full_novm, gpgpu-sim gpus/a100/gpgpusim from SM80_A100)
+image           vnc-env:latest sha256:93cafbeb6e8c5fd36cfa7be6f9da55d21533cc2e1b270ee61f29bcfef43b4e5a
+repo            a1f87ef-dirty
+vortex          ccf811e1196d7aa2aa2f8a3ada77797c1ff6333d
+gpgpu-sim       91880c53383d5a6a6742bfb1be2c5f34e39c7871 + env/patches/gpgpu-sim
+host            Linux x86_64, 4 CPUs for docker

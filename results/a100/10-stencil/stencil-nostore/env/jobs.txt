@@ -1,0 +1,6 @@
+vortex nostore-c108-t128-i1-c1 1 - - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex nostore-c108-t128-i1-c5 5 - - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex nostore-c8-t128-i1-c1 1 NUM_CORES=8 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex nostore-c1-t128-i1-c1 1 NUM_CORES=1 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex nostore-c27-t128-i1-c1 1 NUM_CORES=27 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
+vortex nostore-c108-lsu32-t128-i1-c1 1 NUM_LSU_LANES=32 - 128 128 16 1 128 -i /work/bench/parboil/stencil/data/128x128x16.bin
