@@ -82,6 +82,11 @@ Cycles to expect (whole run, one launch):
 These twelve runs show the main multi-SM result: Vortex as shipped stops near 2.5x, and one change
 to the kernel set-up code removes that limit.
 
+Checked on 18 December 2026: an image built from this repository's `env/Dockerfile` with the
+arguments of `env/build.sh`, on a 4-CPU x86-64 Linux server, gave all twelve runs with the same
+cycle counts as the recorded runs. The test used a copy of the repository files with both
+simulators at their pinned commits, not a new `git clone`.
+
 ## 4. Every result of the report
 
 "Recorded run" is the folder under `results/a100/` that holds the rows the report used. Times are
@@ -181,6 +186,10 @@ Vortex profile.
 
 ## 7. If something goes wrong
 
+- **`env/build.sh` stops with `unknown flag: --platform`.** Docker did not find its build plugin
+  (`docker buildx version` prints no version). Repair the Docker installation, or in
+  `env/build.sh` replace `docker build` with the plugin's path followed by `build`, for example
+  `/usr/libexec/docker/cli-plugins/docker-buildx build`, and add `--load` before the final `.`.
 - **A row says `FAILED` and `raw/<id>/sim.log` is empty.** This happens now and then when many
   containers start together on a Mac. Run the same command again with the same name: it reruns
   only the jobs that have not passed.
